@@ -157,72 +157,6 @@
       font-weight: 600;
     }
 
-    .manual-search {
-      margin-bottom: 16px;
-      padding: 16px;
-      border: 1px solid #e2e8f0;
-      border-radius: 14px;
-      background: var(--surface);
-      box-shadow: 0 3px 12px rgb(15 23 42 / 4%);
-    }
-
-    .manual-search label {
-      display: block;
-      margin-bottom: 6px;
-      color: var(--primary);
-      font-weight: 750;
-    }
-
-    .manual-search-controls {
-      display: flex;
-      gap: 8px;
-    }
-
-    .manual-search input {
-      flex: 1;
-      min-width: 0;
-      min-height: 42px;
-      padding: 8px 11px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: #fff;
-      color: var(--text);
-      font: inherit;
-    }
-
-    .manual-search input:focus-visible,
-    .manual-search button:focus-visible,
-    .manual-search-results a:focus-visible {
-      outline: 3px solid #60a5fa;
-      outline-offset: 2px;
-    }
-
-    .manual-search button {
-      min-height: 42px;
-      padding: 7px 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: #fff;
-      color: var(--text);
-      font: inherit;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .manual-search-results { margin-top: 10px; }
-    .manual-search-results p { margin: 0 0 7px; color: var(--muted); font-size: 0.88rem; }
-    .manual-search-results ol { display: grid; gap: 6px; margin: 0; padding-left: 22px; }
-    .manual-search-results li { margin: 0; padding-left: 2px; }
-    .manual-search-results a { font-weight: 700; }
-    .manual-search-results span { display: block; color: #475569; font-size: 0.84rem; font-weight: 400; }
-    .manual-search-hit {
-      scroll-margin-top: 92px;
-      border-radius: 4px;
-      background: #fffbeb;
-      outline: 2px solid #f59e0b;
-      outline-offset: 3px;
-    }
-
     @media (min-width: 761px) {
       .contents-disclosure[open] > .contents-summary { display: none; }
       .contents-disclosure:not([open]) > .contents-summary { display: flex; }
@@ -319,10 +253,38 @@
 
     .steps {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
       margin-top: 14px;
     }
+
+    .common-task-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .common-task {
+      min-width: 0;
+      padding: 15px;
+      border: 1px solid #dbeafe;
+      border-radius: 10px;
+      background: #f8fbff;
+    }
+
+    .common-task h3 { margin: 0 0 8px; }
+    .common-task p { margin: 7px 0; }
+
+    .task-screenshot { margin: 12px 0 0; }
+    .task-screenshot img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #fff;
+    }
+    .task-screenshot figcaption { margin-top: 5px; color: var(--muted); font-size: 0.78rem; }
 
     .step {
       padding: 13px;
@@ -416,8 +378,8 @@
       .contents ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 6px; }
       .contents a { min-height: 38px; display: flex; align-items: center; }
       .steps { grid-template-columns: 1fr; }
+      .common-task-grid { grid-template-columns: 1fr; }
       .section-card { scroll-margin-top: 76px; }
-      .manual-search-hit { scroll-margin-top: 76px; }
     }
 
     @media (max-width: 420px) {
@@ -451,9 +413,10 @@
   <div class="manual-shell">
     <nav class="contents" aria-label="Manual contents">
       <details id="contentsDisclosure" class="contents-disclosure" open>
-        <summary class="contents-summary"><span>In this guide</span><span>9 topics</span></summary>
+        <summary class="contents-summary"><span>In this guide</span><span>10 topics</span></summary>
         <ul>
           <li><a href="#quick-start">Quick start</a></li>
+          <li><a href="#common-tasks">Common tasks</a></li>
           <li><a href="#home-screen">Home screen &amp; calendar</a></li>
           <li><a href="#rotation">Rotation &amp; assignments</a></li>
           <li><a href="#roster">Conductor roster</a></li>
@@ -467,18 +430,6 @@
     </nav>
 
     <main>
-      <section class="manual-search" aria-labelledby="manual-search-label">
-        <label id="manual-search-label" for="manualSearchInput">Search this manual</label>
-        <div class="manual-search-controls">
-          <input id="manualSearchInput" type="search" placeholder="Enter a word or phrase" autocomplete="off">
-          <button id="clearManualSearch" type="button" hidden>Clear</button>
-        </div>
-        <div id="manualSearchResults" class="manual-search-results" hidden>
-          <p id="manualSearchStatus" role="status" aria-live="polite"></p>
-          <ol id="manualSearchResultList"></ol>
-        </div>
-      </section>
-
       <section class="hero" aria-labelledby="manual-intro">
         <p class="eyebrow">User guide · Current app release</p>
         <h2 id="manual-intro">Keep the schedule clear, balanced, and easy to share.</h2>
@@ -488,7 +439,8 @@
           sync is optional.
         </p>
         <div class="hero-links">
-          <a href="#quick-start">Set up in three steps</a>
+          <a href="#quick-start">Set up in four steps</a>
+          <a href="#common-tasks">Common tasks</a>
           <a href="#messages">Share a schedule</a>
           <a href="#backup">Protect your data</a>
         </div>
@@ -496,24 +448,83 @@
 
       <section id="quick-start" class="section-card">
         <h2>🚀 Quick start</h2>
-        <p>For a new or reset schedule, begin with these steps before sending assignments:</p>
+        <p>For a new or reset schedule, complete these steps before sending assignments:</p>
         <div class="steps">
           <div class="step">
-            <span class="step-number">1</span><strong>Review the roster</strong>
-            <p>Add approved conductors, correct their names, and arrange them in rotation order.</p>
+            <span class="step-number">1</span><strong>Set up the roster</strong>
+            <p>In <strong>Approved Conductors</strong>, add anyone missing with <strong>+ Add Conductor</strong>. Use <strong>Edit</strong> to correct names and arrange the rotation order.</p>
           </div>
           <div class="step">
-            <span class="step-number">2</span><strong>Set the rotation anchor</strong>
-            <p>In <strong>Approved Conductors</strong>, set <strong>Start #1</strong> to the meeting date that should begin with the first person in the roster.</p>
+            <span class="step-number">2</span><strong>Choose the rotation start</strong>
+            <p>Set <strong>Start #1</strong> to the meeting date that should begin with the first person in the roster.</p>
           </div>
           <div class="step">
-            <span class="step-number">3</span><strong>Check schedule details</strong>
-            <p>Confirm the next assignments, meeting time, and location, then add known unavailable dates before sharing.</p>
+            <span class="step-number">3</span><strong>Set meeting details</strong>
+            <p>Choose <strong>Schedule actions → Sync &amp; Tools → Time &amp; Location</strong> to set the default time and location. Add known unavailable dates in each conductor’s <strong>Edit</strong> panel.</p>
+          </div>
+          <div class="step">
+            <span class="step-number">4</span><strong>Review and protect</strong>
+            <p>Check upcoming names and dates in the calendar, then choose <strong>Sync &amp; Tools → Backup Data (JSON)</strong> before relying on the schedule or setting up another device.</p>
           </div>
         </div>
         <div class="callout warning">
-          Changing the rotation start date or roster order can change future automatic assignments.
-          Past dates are protected by default; review the upcoming schedule after making either change.
+          Changing the rotation start date or roster order can change future automatic assignments. Past dates
+          are protected by default; review upcoming assignments after either change and before sharing.
+        </div>
+      </section>
+
+      <section id="common-tasks" class="section-card">
+        <h2>⚡ Common tasks</h2>
+        <p>Quick paths for frequent changes. The screenshots show controls only; saved schedule details are omitted.</p>
+        <div class="common-task-grid">
+          <article class="common-task">
+            <h3>Change one assignment</h3>
+            <ol>
+              <li>For the next meeting, choose <strong>Quick Replace</strong> in Up Next. For another date, use its conductor selector in the calendar.</li>
+              <li>Choose the replacement conductor. This changes that date only; the rotation stays in place.</li>
+              <li>To undo a replacement, choose the automatic assignment (<strong>Auto</strong>).</li>
+            </ol>
+            <p><a href="#rotation">More about assignments and availability</a></p>
+          </article>
+
+          <article class="common-task">
+            <h3>Share schedules</h3>
+            <ol>
+              <li>Choose <strong>Send Conductor Schedules</strong> to share schedules for everyone, or use a conductor’s message icon for one person.</li>
+              <li>Select the timeframe and message format, then review the message and recipients before sharing.</li>
+              <li>Opening Messages, Email, or the share sheet does not send or confirm delivery. After sending, use <strong>Mark Sent</strong> if you want to update the status.</li>
+            </ol>
+            <figure class="task-screenshot">
+              <img src="./manual-assets/common-tasks-sharing.png" alt="Schedule actions toolbar with Send Conductor Schedules highlighted." loading="lazy" decoding="async">
+              <figcaption>Start a group schedule share from Schedule actions.</figcaption>
+            </figure>
+          </article>
+
+          <article class="common-task">
+            <h3>Set meeting time or location</h3>
+            <ol>
+              <li>Choose <strong>Schedule actions → Sync &amp; Tools → Time &amp; Location</strong>.</li>
+              <li>Set the defaults, or select a specific Saturday to enter a one-date override. Leave an override blank to use the default.</li>
+              <li>Choose <strong>Save Time &amp; Location</strong>.</li>
+            </ol>
+            <figure class="task-screenshot">
+              <img src="./manual-assets/common-tasks-time-location.png" alt="Time and Location Settings dialog showing default meeting time and location controls." loading="lazy" decoding="async">
+              <figcaption>Set defaults or add a custom time and location for one date.</figcaption>
+            </figure>
+          </article>
+
+          <article class="common-task">
+            <h3>Back up or restore schedule data</h3>
+            <ol>
+              <li>Choose <strong>Sync &amp; Tools → Backup Data (JSON)</strong> and keep the downloaded file somewhere safe.</li>
+              <li>To restore, choose <strong>Restore Backup (JSON)</strong> and select a backup made by this app.</li>
+              <li>Restoring replaces the current schedule. Make a fresh backup first if you may need the current data.</li>
+            </ol>
+            <figure class="task-screenshot">
+              <img src="./manual-assets/common-tasks-backup.png" alt="Sync and Tools menu with Backup Data and Restore Backup options." loading="lazy" decoding="async">
+              <figcaption>Backup and restore commands are in Sync &amp; Tools.</figcaption>
+            </figure>
+          </article>
         </div>
       </section>
 
@@ -769,78 +780,6 @@
     if (window.matchMedia("(max-width: 760px)").matches) {
       document.getElementById("contentsDisclosure").open = false;
     }
-
-    const manualSearchInput = document.getElementById("manualSearchInput");
-    const clearManualSearch = document.getElementById("clearManualSearch");
-    const manualSearchResults = document.getElementById("manualSearchResults");
-    const manualSearchStatus = document.getElementById("manualSearchStatus");
-    const manualSearchResultList = document.getElementById("manualSearchResultList");
-    const manualSearchTargets = document.querySelectorAll(
-      "main .hero h2, main .hero p, main .section-card h2, main .section-card h3, " +
-      "main .section-card p, main .section-card li, main .section-card summary, main .section-card td"
-    );
-    let activeSearchMatches = [];
-    let nextSearchTargetId = 0;
-
-    function normalizeSearchText(text) {
-      return text.replace(/\s+/g, " ").trim().toLowerCase();
-    }
-
-    function updateManualSearch() {
-      activeSearchMatches.forEach((target) => target.classList.remove("manual-search-hit"));
-      activeSearchMatches = [];
-      manualSearchResultList.replaceChildren();
-
-      const query = normalizeSearchText(manualSearchInput.value);
-      clearManualSearch.hidden = query.length === 0;
-      manualSearchResults.hidden = query.length === 0;
-      if (!query) return;
-
-      const matches = Array.from(manualSearchTargets).filter((target) =>
-        normalizeSearchText(target.textContent).includes(query)
-      );
-
-      if (matches.length === 0) {
-        manualSearchStatus.textContent = "No matches found. Try another word or phrase.";
-        return;
-      }
-
-      const topics = new Set();
-      matches.forEach((target) => {
-        target.classList.add("manual-search-hit");
-        activeSearchMatches.push(target);
-
-        const section = target.closest(".section-card");
-        const heading = section
-          ? section.querySelector("h2").textContent.trim()
-          : "Introduction";
-        topics.add(heading);
-
-        if (!target.id) {
-          nextSearchTargetId += 1;
-          target.id = `manual-search-hit-${nextSearchTargetId}`;
-        }
-
-        const item = document.createElement("li");
-        const link = document.createElement("a");
-        const excerpt = document.createElement("span");
-        link.href = `#${target.id}`;
-        link.textContent = heading;
-        excerpt.textContent = target.textContent.replace(/\s+/g, " ").trim();
-        item.append(link, excerpt);
-        manualSearchResultList.append(item);
-      });
-
-      manualSearchStatus.textContent =
-        `${matches.length} matching passages in ${topics.size} ${topics.size === 1 ? "topic" : "topics"}.`;
-    }
-
-    manualSearchInput.addEventListener("input", updateManualSearch);
-    clearManualSearch.addEventListener("click", () => {
-      manualSearchInput.value = "";
-      updateManualSearch();
-      manualSearchInput.focus();
-    });
   </script>
 </body>
 </html>
