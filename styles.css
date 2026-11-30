@@ -532,6 +532,12 @@
       border-color: #93c5fd;
     }
 
+    .reminder-sent-pill.status-fulfilled {
+      background: #dcfce7;
+      color: #065f46;
+      border-color: #86efac;
+    }
+
     .reminder-sent-pill.status-requested_sub,
     .reminder-sent-pill.status-needs_sub {
       background: #fef2f2;
@@ -943,6 +949,7 @@
     }
 
     .cell-reminded-badge.status-confirmed { background: #dbeafe; color: #1e40af; border-color: #93c5fd; }
+    .cell-reminded-badge.status-fulfilled { background: #dcfce7; color: #065f46; border-color: #86efac; }
     .cell-reminded-badge.status-requested_sub,
     .cell-reminded-badge.status-needs_sub { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
 
@@ -1026,6 +1033,7 @@
       cursor: pointer;
     }
     .badge-reminded.status-confirmed { background: #dbeafe; color: #1e40af; border-color: #93c5fd; }
+    .badge-reminded.status-fulfilled { background: #dcfce7; color: #065f46; border-color: #86efac; }
     .badge-reminded.status-requested_sub,
     .badge-reminded.status-needs_sub { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
 
@@ -1145,6 +1153,7 @@
 
     .share-reminder-banner.open { display: flex; }
     .share-reminder-banner.status-confirmed { background: #dbeafe; border-color: #93c5fd; color: #1e40af; }
+    .share-reminder-banner.status-fulfilled { background: #dcfce7; border-color: #86efac; color: #065f46; }
     .share-reminder-banner.status-requested_sub,
     .share-reminder-banner.status-needs_sub { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
 

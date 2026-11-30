@@ -1025,7 +1025,7 @@
           if (remInfo) {
             const remBadge = document.createElement("div");
             remBadge.className = "cell-reminded-badge" + (remInfo.status !== "sent" ? ` status-${remInfo.status}` : "");
-            remBadge.title = "Tap to cycle status: Assignment sent → Reminder sent → Confirmed → Requested Sub";
+            remBadge.title = "Tap to cycle status: Assignment sent → Reminder sent → Confirmed → Requested Sub → Assignment fulfilled";
             remBadge.innerText = formatReminderStatusText(remInfo, true);
             remBadge.onclick = (e) => cycleReminderStatus(dateKey, e);
             cell.appendChild(remBadge);

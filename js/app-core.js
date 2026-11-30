@@ -628,6 +628,9 @@
     if (remInfo.status === "requested_sub") {
       return forPrint ? `Requested Sub (Sent ${sentDateStr})` : "Requested Sub";
     }
+    if (remInfo.status === "fulfilled") {
+      return "Assignment fulfilled";
+    }
     if (remInfo.status === "sent") {
       if (forPrint && sentDateStr && sentDateStr !== statusDateStr) {
         return `Reminder sent ${statusDateStr} (Sent ${sentDateStr})`;
@@ -689,7 +692,7 @@
     if (!entry) return;
 
     recordUndoSnapshot("Update Assignment Status", state);
-    const order = ["assignment_sent", "sent", "confirmed", "requested_sub"];
+    const order = ["assignment_sent", "sent", "confirmed", "requested_sub", "fulfilled"];
     const current = entry.status === "needs_sub" ? "requested_sub" : (entry.status || "assignment_sent");
     const nextIndex = order.indexOf(current) === -1 ? 0 : (order.indexOf(current) + 1) % order.length;
     const nextStatus = order[nextIndex];
