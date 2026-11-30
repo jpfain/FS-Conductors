@@ -621,9 +621,9 @@
 
     if (remInfo.status === "confirmed") {
       if (forPrint && sentDateStr && sentDateStr !== statusDateStr) {
-        return `Confirmed ${statusDateStr} (Sent ${sentDateStr})`;
+        return `Confirmed on ${statusDateStr} (Sent ${sentDateStr})`;
       }
-      return `Confirmed ${statusDateStr}`;
+      return `Confirmed on ${statusDateStr}`;
     }
     if (remInfo.status === "requested_sub") {
       return forPrint ? `Requested Sub (Sent ${sentDateStr})` : "Requested Sub";
