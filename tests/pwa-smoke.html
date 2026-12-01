@@ -152,6 +152,79 @@
         } catch (error) {
           record("Cross-tab schedule merge conflict handling", false, error.message);
         }
+        try {
+          const pastDate = "2000-01-08";
+          const futureDate = "2999-12-31";
+          const pastLocked = frameWindow.isDateLocked(pastDate, {
+            lockPastDates: true
+          });
+          const futureLocked = frameWindow.isDateLocked(futureDate, {
+            lockPastDates: true
+          });
+          const unlocked = frameWindow.isDateLocked(pastDate, {
+            lockPastDates: false
+          });
+          record(
+            "Past-date lock distinguishes historical and future dates",
+            pastLocked && !futureLocked && !unlocked
+          );
+        } catch (error) {
+          record("Past-date lock handling", false, error.message);
+        }
+        try {
+          const historicalState = frameWindow.loadAppState();
+          const snapshotCopy = frameWindow.cloneScheduleState
+            ? frameWindow.cloneScheduleState(historicalState)
+            : JSON.parse(JSON.stringify(historicalState));
+          snapshotCopy.lockPastDates = false;
+          const changed = frameWindow.snapshotPastDates(snapshotCopy);
+          record(
+            "Disabling history lock prevents past-date snapshot changes",
+            changed === false &&
+              JSON.stringify(snapshotCopy.lockedHistory || {}) === JSON.stringify(historicalState.lockedHistory || {})
+          );
+        } catch (error) {
+          record("History lock snapshot isolation", false, error.message);
+        }
+        try {
+          const source = {
+            roster: ["One"],
+            lastModified: "2026-01-01T00:00:00.000Z",
+            fieldTimestamps: {
+              core: 1000,
+              reminders: {},
+              overrides: {},
+              blackouts: {},
+              slotDetails: {}
+            }
+          };
+          const cloned = frameWindow.cloneScheduleState(source);
+          cloned.roster.push("Two");
+          cloned.fieldTimestamps.blackouts["2027-01-09"] = 5000;
+          record(
+            "Schedule cloning prevents test mutations from leaking",
+            source.roster.length === 1 &&
+              source.fieldTimestamps.blackouts["2027-01-09"] === undefined
+          );
+        } catch (error) {
+          record("Schedule state cloning", false, error.message);
+        }
+        try {
+          const backup = frameWindow.loadAppState();
+          const restored = JSON.parse(JSON.stringify(backup));
+          frameWindow.ensureFieldTimestamps(restored);
+          record(
+            "Backup-shaped state normalizes missing timestamp fields",
+            restored.fieldTimestamps &&
+              typeof restored.fieldTimestamps.core === "number" &&
+              typeof restored.fieldTimestamps.reminders === "object" &&
+              typeof restored.fieldTimestamps.overrides === "object" &&
+              typeof restored.fieldTimestamps.blackouts === "object" &&
+              typeof restored.fieldTimestamps.slotDetails === "object"
+          );
+        } catch (error) {
+          record("Backup state normalization", false, error.message);
+        }
         record(
           "Update and retry controls are wired",
           typeof frameWindow.installAppUpdate === "function" &&
