@@ -436,7 +436,7 @@
           await persistScheduleState(mergedState);
           publishScheduleState(mergedState, "merge");
           renderUI();
-          showStatus("☁️ Synced latest schedule from cloud!");
+          if (!silent) showStatus("☁️ Synced latest schedule from cloud!");
         }
 
         if (remoteNeedsUpdate && cfg.autoSync) {
