@@ -7,9 +7,8 @@
       let parsed = null;
       try {
         parsed = JSON.parse(saved);
-        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed) || !Array.isArray(parsed.roster)) {
-          throw new Error("Invalid saved schedule format.");
-        }
+        const validationError = getScheduleStateValidationError(parsed);
+        if (validationError) throw new Error(`Invalid saved schedule format: ${validationError}`);
       } catch (err) {
         parsed = null;
         const recoveryKey = `conductor_schedule_state_recovery_${Date.now()}`;

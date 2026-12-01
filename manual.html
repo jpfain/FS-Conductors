@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#f1f5f9">
   <meta name="description" content="How to manage the Conductor Schedule PWA: assignments, roster, reminders, exports, backups, and sync.">
-  <title>Conductor Schedule — User Manual (v59)</title>
+  <title>Conductor Schedule — User Manual (v60)</title>
   <style>
     :root {
       color-scheme: light;
@@ -404,7 +404,7 @@
 <body>
   <header class="top-bar">
     <div class="top-title">
-      <h1>Conductor Schedule <span class="version-badge">MANUAL • v59</span></h1>
+      <h1>Conductor Schedule <span class="version-badge">MANUAL • v60</span></h1>
       <p class="top-subtitle">A practical guide to planning, sharing, and protecting your schedule.</p>
     </div>
     <a href="./index.html" class="back-btn" onclick="if (window.opener) { window.close(); return false; }">← Back to Schedule</a>
@@ -435,7 +435,7 @@
         <h2 id="manual-intro">Keep the schedule clear, balanced, and easy to share.</h2>
         <p>
           Use this guide to set up your rotation, update assignments, track confirmations, and make backups.
-          The manual matches the v59 interface. The app saves changes in this browser automatically; cloud
+          The manual matches the v60 interface. The app saves changes in this browser automatically; cloud
           sync is optional.
         </p>
         <div class="hero-links">
@@ -677,7 +677,9 @@
       <section id="backup" class="section-card">
         <h2>💾 Save a backup and undo changes</h2>
         <p>
-          The app automatically saves schedule changes in this browser’s local storage. That is convenient, but
+          The app automatically saves schedule changes in this browser’s IndexedDB storage, with a browser-storage
+          fallback when IndexedDB is unavailable. The storage status below the update banner shows the active mode.
+          That is convenient, but
           it is not a substitute for a backup: clearing browser/site data or changing browsers/devices can remove
           local-only data.
         </p>
@@ -685,6 +687,7 @@
           <li>Choose <strong>Sync &amp; Tools → Backup Data (JSON)</strong> and keep the downloaded file somewhere safe.</li>
           <li>To restore, choose <strong>Restore Backup (JSON)</strong> and select a backup file created by this app.</li>
           <li>Use <strong>Undo</strong> to reverse a recent schedule change. The app keeps up to 15 undo steps while the app page is open; reloading the page clears that undo history.</li>
+          <li>After a cloud merge or replacement, open <strong>Cloud Sync</strong> and choose <strong>Download Pre-Sync Backup</strong> to save the previous local schedule.</li>
         </ol>
         <div class="callout warning">
           A restore replaces the current schedule data with the selected backup. Export a fresh backup first if
@@ -706,7 +709,7 @@
           <li>Keep <strong>Auto-Sync on Changes &amp; App Open</strong> enabled for automatic syncing, or use <strong>Pull</strong> and <strong>Push</strong> to sync manually.</li>
         </ol>
         <p>
-          Changes made offline are saved on the device and queued for upload when the connection returns. The
+          Before uploading, the app checks the latest Gist and merges remote changes with local changes. Changes made offline are saved on the device and queued for upload when the connection returns. A manual Pull or connecting to an existing Gist asks before replacing different local data; a pre-sync recovery snapshot is saved first. The
           status pill in the app header shows whether the app is local-only, synced, offline, waiting to push,
           or needs attention. Open Cloud Sync to see the last pull/push times, any merge notice or error, and
           use <strong>Retry Sync</strong> to resume a pending operation.
@@ -774,7 +777,7 @@
         </p>
       </section>
 
-      <p class="footer-note">Conductor Schedule User Manual · v59</p>
+      <p class="footer-note">Conductor Schedule User Manual · v60</p>
     </main>
   </div>
   <script>

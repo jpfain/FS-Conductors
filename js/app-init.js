@@ -13,6 +13,33 @@
     showStatus("Backup JSON downloaded!");
   }
 
+  async function downloadCloudRecoveryBackup() {
+    try {
+      const backup = await readCloudRecoveryBackup();
+      if (!backup || !backup.state) {
+        showStatus("No automatic pre-sync backup is available yet.");
+        return;
+      }
+      const blob = new Blob([JSON.stringify(backup.state, null, 2)], { type: "application/json" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      const backupDate = new Date(backup.createdAt || "");
+      const datePart = Number.isFinite(backupDate.getTime())
+        ? backupDate.toISOString().slice(0, 10)
+        : getTodayLocalKey();
+      link.download = `conductor-pre-sync-backup-${datePart}.json`;
+      const objectUrl = link.href;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+      showStatus("Pre-sync recovery backup downloaded.");
+    } catch (error) {
+      console.error("Could not download the pre-sync recovery backup:", error);
+      showStatus(`Could not download the pre-sync recovery backup: ${error.message}`);
+    }
+  }
+
   function getBackupEntryCount(value) {
     return value && typeof value === "object" && !Array.isArray(value)
       ? Object.keys(value).length
@@ -75,10 +102,11 @@
     reader.onload = function(e) {
       try {
         const importedData = JSON.parse(e.target.result);
-        if (importedData && Array.isArray(importedData.roster)) {
+        const validationError = getScheduleStateValidationError(importedData);
+        if (!validationError) {
           showJSONBackupPreview(importedData, file);
         } else {
-          alert("Invalid backup file format. Expected a conductor schedule backup object.");
+          alert(`Invalid backup file format: ${validationError}`);
         }
       } catch (err) {
         alert("Error reading JSON backup file: " + err.message);

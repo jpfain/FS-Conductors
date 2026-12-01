@@ -313,7 +313,7 @@
     let state = loadAppState();
 
     try {
-      if (cfg.pendingOfflineSync && !skipPreMerge) {
+      if (!skipPreMerge) {
         updateCloudSyncPill("☁️ Merging...", "connected");
         const preRes = await fetchGitHubWithRetry(`https://api.github.com/gists/${cfg.gistId}?t=${Date.now()}`, {
           cache: "no-store",
@@ -327,12 +327,12 @@
         const preFile = preData.files && preData.files[GIST_FILENAME];
         if (!preFile || !preFile.content) throw new Error("Sync file not found while merging offline changes.");
         const remoteState = JSON.parse(preFile.content);
-        if (!remoteState || !Array.isArray(remoteState.roster)) {
-          throw new Error("Invalid schedule data in Gist while merging offline changes.");
-        }
+        const validationError = getScheduleStateValidationError(remoteState);
+        if (validationError) throw new Error(`Invalid schedule data in Gist while merging offline changes: ${validationError}`);
         const merged = mergeScheduleStates(state, remoteState);
         snapshotPastDates(merged);
         if (statesDiffer(state, merged)) {
+          await saveCloudRecoveryBackup(state);
           merged.lastModified = new Date().toISOString();
           await persistScheduleState(merged);
           publishScheduleState(merged, "merge");
@@ -420,12 +420,19 @@
       if (!fileObj || !fileObj.content) throw new Error("Sync file not found inside Gist.");
 
       const remoteState = JSON.parse(fileObj.content);
-      if (!remoteState || !Array.isArray(remoteState.roster)) throw new Error("Invalid schedule data in Gist.");
+      const validationError = getScheduleStateValidationError(remoteState);
+      if (validationError) throw new Error(`Invalid schedule data in Gist: ${validationError}`);
 
       const localState = loadAppState();
       const now = new Date();
 
       if (forceOverwrite) {
+        if (statesDiffer(localState, remoteState) &&
+            !window.confirm("Replace this device's schedule with the Gist schedule? A local recovery snapshot will be saved first.")) {
+          if (!silent) showStatus("Cloud pull canceled; this device's schedule was not changed.");
+          return;
+        }
+        if (statesDiffer(localState, remoteState)) await saveCloudRecoveryBackup(localState);
         const normalizedRemote = ensureFieldTimestamps(remoteState);
         snapshotPastDates(normalizedRemote);
         await persistScheduleState(normalizedRemote);
@@ -453,6 +460,7 @@
         if (concurrentEdits) cfg.lastSyncConflictAt = now.toISOString();
 
         if (localChanged) {
+          await saveCloudRecoveryBackup(localState);
           mergedState.lastModified = now.toISOString();
           await persistScheduleState(mergedState);
           publishScheduleState(mergedState, "merge");

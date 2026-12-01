@@ -3,6 +3,8 @@ const SCHEDULE_STATE_REVISION_KEY = "conductor_schedule_revision";
 const APP_DATABASE_NAME = "fs-conductors";
 const APP_DATABASE_VERSION = 2;
 const APP_DATA_STORE = "appData";
+const CLOUD_RECOVERY_BACKUP_ID = "cloud-recovery";
+const CLOUD_RECOVERY_BACKUP_KEY = "conductor_cloud_recovery_backup";
 const APP_SETTINGS_CACHE = new Map();
 
 let appDatabasePromise = null;
@@ -53,6 +55,28 @@ function removeLocalStorageValue(key) {
 
 function cloneScheduleState(state) {
   return state ? JSON.parse(JSON.stringify(state)) : null;
+}
+
+function getScheduleStateValidationError(state) {
+  if (!state || typeof state !== "object" || Array.isArray(state)) return "Schedule must be an object.";
+  if (!Array.isArray(state.roster) || state.roster.some(name => typeof name !== "string" || !name.trim())) {
+    return "Schedule roster must contain non-empty names.";
+  }
+  for (const key of ["contacts", "unavailability", "reminders", "overrides", "blackouts", "slotDetails", "lockedHistory"]) {
+    if (state[key] !== undefined && (!state[key] || typeof state[key] !== "object" || Array.isArray(state[key]))) {
+      return `Schedule field "${key}" must be an object.`;
+    }
+  }
+  if (state.rotationStartDate !== undefined) {
+    if (typeof state.rotationStartDate !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(state.rotationStartDate)) {
+      return "Schedule rotation start date must use YYYY-MM-DD format.";
+    }
+    const rotationDate = new Date(`${state.rotationStartDate}T00:00:00.000Z`);
+    if (!Number.isFinite(rotationDate.getTime()) || rotationDate.toISOString().slice(0, 10) !== state.rotationStartDate) {
+      return "Schedule rotation start date is not a valid calendar date.";
+    }
+  }
+  return "";
 }
 
 function cacheScheduleState(state) {
@@ -117,6 +141,53 @@ async function writeIndexedScheduleState(state) {
   });
 }
 
+async function deleteIndexedScheduleState() {
+  const database = await openAppDatabase();
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction(APP_DATA_STORE, "readwrite");
+    transaction.objectStore(APP_DATA_STORE).delete("schedule");
+    transaction.oncomplete = () => resolve();
+    transaction.onerror = () => reject(transaction.error || new Error("Could not remove invalid IndexedDB schedule data."));
+    transaction.onabort = () => reject(transaction.error || new Error("Removing invalid IndexedDB schedule data was aborted."));
+  });
+}
+
+async function saveCloudRecoveryBackup(state) {
+  const snapshot = {
+    createdAt: new Date().toISOString(),
+    reason: "Before applying a cloud merge or replacement",
+    state: cloneScheduleState(state)
+  };
+  if (appStorageMode === "indexedDB") {
+    const database = await openAppDatabase();
+    await new Promise((resolve, reject) => {
+      const transaction = database.transaction(APP_DATA_STORE, "readwrite");
+      transaction.objectStore(APP_DATA_STORE).put({ id: CLOUD_RECOVERY_BACKUP_ID, value: snapshot });
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(transaction.error || new Error("Could not save a cloud recovery snapshot."));
+      transaction.onabort = () => reject(transaction.error || new Error("Saving the cloud recovery snapshot was aborted."));
+    });
+  } else if (!setLocalStorageValue(CLOUD_RECOVERY_BACKUP_KEY, JSON.stringify(snapshot))) {
+    throw new Error("Could not save a cloud recovery snapshot in browser storage.");
+  }
+  return snapshot;
+}
+
+async function readCloudRecoveryBackup() {
+  if (appStorageMode === "indexedDB") {
+    const database = await openAppDatabase();
+    return new Promise((resolve, reject) => {
+      const request = database.transaction(APP_DATA_STORE, "readonly")
+        .objectStore(APP_DATA_STORE)
+        .get(CLOUD_RECOVERY_BACKUP_ID);
+      request.onsuccess = () => resolve(request.result ? request.result.value : null);
+      request.onerror = () => reject(request.error || new Error("Could not read the cloud recovery snapshot."));
+    });
+  }
+  const raw = getLocalStorageValue(CLOUD_RECOVERY_BACKUP_KEY);
+  return raw ? JSON.parse(raw) : null;
+}
+
 function signalScheduleStorageChange() {
   setLocalStorageValue(SCHEDULE_STATE_REVISION_KEY, `${Date.now()}-${Math.random().toString(36).slice(2)}`);
 }
@@ -128,18 +199,21 @@ function persistScheduleState(state) {
     return writeIndexedScheduleState(state).then(() => {
       removeLocalStorageValue(SCHEDULE_STATE_STORAGE_KEY);
       signalScheduleStorageChange();
+      renderStorageStatus();
     }).catch((error) => {
       reportStorageError("IndexedDB failed; trying browser storage fallback.", error);
       appStorageMode = "localStorage";
       const saved = setLocalStorageValue(SCHEDULE_STATE_STORAGE_KEY, JSON.stringify(state));
       if (!saved) throw new Error("Schedule changes could not be saved to IndexedDB or browser storage.");
       signalScheduleStorageChange();
+      renderStorageStatus();
     });
   }
 
   const saved = setLocalStorageValue(SCHEDULE_STATE_STORAGE_KEY, JSON.stringify(state));
   if (!saved) return Promise.reject(new Error("Schedule changes could not be saved to this browser."));
   signalScheduleStorageChange();
+  renderStorageStatus();
   return Promise.resolve();
 }
 
@@ -154,7 +228,20 @@ async function initializeAppStorage() {
   try {
     appStorageMode = "indexedDB";
     indexedState = await readIndexedScheduleState();
-    cacheScheduleState(indexedState);
+    if (indexedState) {
+      const validationError = getScheduleStateValidationError(indexedState);
+      if (validationError) {
+        const recoveryKey = `conductor_schedule_recovery_${Date.now()}`;
+        if (!setLocalStorageValue(recoveryKey, JSON.stringify(indexedState))) {
+          throw new Error("Invalid IndexedDB schedule data could not be preserved.");
+        }
+        await deleteIndexedScheduleState();
+        indexedState = null;
+        alert(`Saved schedule data was invalid. A recovery copy is preserved in this browser as "${recoveryKey}".`);
+      } else {
+        cacheScheduleState(indexedState);
+      }
+    }
   } catch (error) {
     appStorageMode = "localStorage";
     reportStorageError("Using browser storage fallback.", error);
@@ -164,9 +251,8 @@ async function initializeAppStorage() {
   if (appStorageMode === "indexedDB" && indexedState && legacyRaw) {
     try {
       const legacyState = JSON.parse(legacyRaw);
-      if (!legacyState || !Array.isArray(legacyState.roster)) {
-        throw new Error("Invalid legacy schedule format.");
-      }
+      const validationError = getScheduleStateValidationError(legacyState);
+      if (validationError) throw new Error(`Invalid legacy schedule format: ${validationError}`);
       if (scheduleTimestamp(legacyState) > scheduleTimestamp(indexedState)) {
         cacheScheduleState(legacyState);
       }
@@ -192,5 +278,20 @@ async function initializeAppStorage() {
     if (!saved) throw new Error("The schedule could not be saved to browser storage.");
   }
   appStorageInitialized = true;
+  renderStorageStatus();
   return cloneScheduleState(state);
+}
+
+function renderStorageStatus() {
+  const status = document.getElementById("storageStatus");
+  if (!status || !appStorageInitialized) return;
+  if (appStorageMode === "indexedDB") {
+    status.textContent = "Local storage: IndexedDB";
+    status.classList.remove("warning");
+    status.title = "Schedule changes are saved in this browser.";
+  } else {
+    status.textContent = "Local storage: limited fallback";
+    status.classList.add("warning");
+    status.title = "IndexedDB is unavailable. Export regular JSON backups; browser storage can be cleared or limited.";
+  }
 }

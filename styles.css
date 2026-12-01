@@ -125,6 +125,17 @@
 
     .pwa-notice[hidden] { display: none; }
 
+    .storage-status {
+      margin: -4px 0 12px;
+      color: #475569;
+      font-size: 0.75rem;
+    }
+
+    .storage-status.warning {
+      color: #92400e;
+      font-weight: 700;
+    }
+
     .cloud-sync-status {
       white-space: pre-line;
       font-size: 0.82rem;
