@@ -37,6 +37,27 @@
     return saved;
   }
 
+  async function fetchGitHubWithRetry(url, options = {}, maxAttempts = 3) {
+    let lastError = null;
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      try {
+        const response = await fetch(url, options);
+        if (!response.ok && [429, 502, 503, 504].includes(response.status) && attempt < maxAttempts) {
+          await new Promise(resolve => setTimeout(resolve, 400 * attempt));
+          continue;
+        }
+        return response;
+      } catch (error) {
+        lastError = error;
+        if (attempt < maxAttempts) {
+          await new Promise(resolve => setTimeout(resolve, 400 * attempt));
+          continue;
+        }
+      }
+    }
+    throw lastError || new Error("GitHub request failed.");
+  }
+
   function updateCloudSyncPill(overrideText, stateClass) {
     const pill = document.getElementById("cloudSyncPill");
     if (!pill) return;
@@ -206,7 +227,7 @@
 
       if (!gistId) {
         const state = loadAppState();
-        const res = await fetch("https://api.github.com/gists", {
+        const res = await fetchGitHubWithRetry("https://api.github.com/gists", {
           method: "POST",
           headers: {
             "Authorization": `Bearer ${token}`,
@@ -294,7 +315,7 @@
     try {
       if (cfg.pendingOfflineSync && !skipPreMerge) {
         updateCloudSyncPill("☁️ Merging...", "connected");
-        const preRes = await fetch(`https://api.github.com/gists/${cfg.gistId}?t=${Date.now()}`, {
+        const preRes = await fetchGitHubWithRetry(`https://api.github.com/gists/${cfg.gistId}?t=${Date.now()}`, {
           cache: "no-store",
           headers: {
             "Authorization": `Bearer ${cfg.token}`,
@@ -324,7 +345,7 @@
       const payloadStr = JSON.stringify({
         files: { [GIST_FILENAME]: { content: JSON.stringify(state, null, 2) } }
       });
-      const res = await fetch(`https://api.github.com/gists/${cfg.gistId}`, {
+      const res = await fetchGitHubWithRetry(`https://api.github.com/gists/${cfg.gistId}`, {
         method: "PATCH",
         cache: "no-store",
         keepalive: payloadStr.length < 60000,
@@ -385,7 +406,7 @@
     const detail = document.getElementById("cloudSyncStatusDetail");
 
     try {
-      const res = await fetch(`https://api.github.com/gists/${cfg.gistId}?t=${Date.now()}`, {
+      const res = await fetchGitHubWithRetry(`https://api.github.com/gists/${cfg.gistId}?t=${Date.now()}`, {
         cache: "no-store",
         headers: {
           "Authorization": `Bearer ${cfg.token}`,

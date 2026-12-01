@@ -372,6 +372,31 @@
             typeof frameWindow.retryCloudSync === "function"
         );
 
+        try {
+          const originalRetryFetch = frameWindow.fetch;
+          let retryAttempts = 0;
+          frameWindow.fetch = async () => {
+            retryAttempts += 1;
+            return {
+              ok: retryAttempts === 3,
+              status: retryAttempts === 3 ? 200 : 503
+            };
+          };
+          try {
+            const retryResponse = await frameWindow.fetchGitHubWithRetry("https://api.github.com/test");
+            record(
+              "Transient GitHub failures retry with bounded backoff",
+              retryAttempts === 3 &&
+                retryResponse.ok &&
+                typeof frameWindow.fetchGitHubWithRetry === "function"
+            );
+          } finally {
+            frameWindow.fetch = originalRetryFetch;
+          }
+        } catch (error) {
+          record("Transient GitHub failures retry with bounded backoff", false, error.message);
+        }
+
         const configKey = "conductor_gist_config";
         const originalConfig = frameWindow.localStorage.getItem(configKey);
         const originalCloudFunctions = {
@@ -577,7 +602,7 @@
         const appCaches = cacheNames.filter(name => name.startsWith("fs-conductors-v"));
         record(
           "Service worker cache uses the current version",
-          appCaches.includes("fs-conductors-v58-cache-1")
+          appCaches.includes("fs-conductors-v59-cache-1")
         );
       } catch (error) {
         record("Core app assets are precached", false, error.message);
