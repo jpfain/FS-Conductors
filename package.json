@@ -1,0 +1,12 @@
+{
+  "name": "fs-conductors-pwa",
+  "private": true,
+  "scripts": {
+    "test:smoke": "playwright test",
+    "test:smoke:desktop": "playwright test --project=desktop",
+    "test:smoke:mobile": "playwright test --project=mobile"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.52.0"
+  }
+}
