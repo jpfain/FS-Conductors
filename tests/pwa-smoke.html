@@ -172,6 +172,77 @@
           record("Past-date lock handling", false, error.message);
         }
         try {
+          const todayKey = frameWindow.getTodayLocalKey();
+          const todayLocked = frameWindow.isDateLocked(todayKey, { lockPastDates: true });
+          record(
+            "Past-date lock keeps today unlocked",
+            todayLocked === false
+          );
+        } catch (error) {
+          record("Past-date lock today boundary", false, error.message);
+        }
+        try {
+          const february2024 = frameWindow.getMeetingSaturdays(2024, 1);
+          const may2024 = frameWindow.getMeetingSaturdays(2024, 4);
+          const may2021 = frameWindow.getMeetingSaturdays(2021, 4);
+          record(
+            "Leap-year calendar still identifies second, fourth, and fifth Saturdays",
+            february2024.second === 10 &&
+              february2024.fourth === 24 &&
+              february2024.fifth === undefined &&
+              may2024.second === 11 &&
+              may2024.fourth === 25 &&
+              may2024.fifth === undefined &&
+              may2021.fifth === 29
+          );
+        } catch (error) {
+          record("Leap-year Saturday handling", false, error.message);
+        }
+        try {
+          const beforeDST = new Date(2026, 2, 7);
+          const afterDST = new Date(2026, 2, 9);
+          const beforeKey = `${beforeDST.getFullYear()}-${String(beforeDST.getMonth() + 1).padStart(2, "0")}-${String(beforeDST.getDate()).padStart(2, "0")}`;
+          const afterKey = `${afterDST.getFullYear()}-${String(afterDST.getMonth() + 1).padStart(2, "0")}-${String(afterDST.getDate()).padStart(2, "0")}`;
+          record(
+            "Local calendar dates remain stable across a DST boundary",
+            beforeKey === "2026-03-07" &&
+              afterKey === "2026-03-09" &&
+              beforeDST.getHours() === 0 &&
+              afterDST.getHours() === 0
+          );
+        } catch (error) {
+          record("DST calendar date stability", false, error.message);
+        }
+        try {
+          const state = {
+            roster: ["A", "B", "C"],
+            rotationStartDate: "2026-11-14",
+            lockPastDates: false,
+            blackouts: {},
+            overrides: {},
+            unavailability: {},
+            lockedHistory: {},
+            fieldTimestamps: {
+              core: 1000,
+              reminders: {},
+              overrides: {},
+              blackouts: {},
+              slotDetails: {}
+            }
+          };
+          const first = frameWindow.computeRotationalAssignmentInfo(2026, 10, 14, state);
+          const second = frameWindow.computeRotationalAssignmentInfo(2026, 10, 28, state);
+          const nextMonth = frameWindow.computeRotationalAssignmentInfo(2026, 11, 12, state);
+          record(
+            "Rotation anchor advances predictably across second, fourth, and next-month Saturdays",
+            first.conductor === "A" &&
+              second.conductor === "B" &&
+              nextMonth.conductor === "C"
+          );
+        } catch (error) {
+          record("Rotation date boundary handling", false, error.message);
+        }
+        try {
           const historicalState = frameWindow.loadAppState();
           const snapshotCopy = frameWindow.cloneScheduleState
             ? frameWindow.cloneScheduleState(historicalState)
