@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fs-conductors-v56-cache-5';
+const CACHE_NAME = 'fs-conductors-v57-cache-1';
 const CACHE_PREFIX = 'fs-conductors-';
 const ASSETS_TO_CACHE = [
   './',
@@ -21,21 +21,29 @@ const ASSETS_TO_CACHE = [
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS_TO_CACHE))
-  );
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    await Promise.allSettled(ASSETS_TO_CACHE.map(async (asset) => {
+      try {
+        const response = await fetch(new URL(asset, self.location.href), { cache: 'reload' });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        await cache.put(asset, response);
+      } catch (error) {
+        console.warn('Asset precache failed:', asset, error);
+      }
+    }));
+  })());
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys.filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
-          .map((key) => caches.delete(key))
-      )
-    )
-  );
-  self.clients.claim();
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(
+      keys.filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
+        .map((key) => caches.delete(key))
+    );
+    await self.clients.claim();
+  })());
 });
 
 self.addEventListener('message', (event) => {
@@ -72,17 +80,17 @@ self.addEventListener('fetch', (event) => {
 
   if (request.destination === 'style' || request.destination === 'script' ||
       /\.(?:css|js|png|svg|ico|json|webmanifest)$/.test(new URL(request.url).pathname)) {
-    const cachePromise = caches.open(CACHE_NAME);
-    const update = cachePromise.then((cache) => fetch(request).then(async (response) => {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      try {
+        const response = await fetch(request);
         if (response.ok) await cache.put(request, response.clone());
         return response;
-      }));
-    event.waitUntil(update.catch((error) => {
-      console.warn('Static asset refresh failed:', request.url, error);
-    }));
-    event.respondWith(cachePromise.then(async (cache) => {
-      const cached = await cache.match(request);
-      return cached || update;
-    }));
+      } catch (error) {
+        const cached = await cache.match(request);
+        if (cached) return cached;
+        throw error;
+      }
+    })());
   }
 });

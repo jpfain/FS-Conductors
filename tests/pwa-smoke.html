@@ -375,6 +375,12 @@
         });
         const missingAssets = requiredAssets.filter(asset => !cachedAssets.some(path => path.endsWith(`/${asset}`)));
         record("Core app assets are precached", missingAssets.length === 0, missingAssets.join(", "));
+        const cacheNames = await frameWindow.caches.keys();
+        const appCaches = cacheNames.filter(name => name.startsWith("fs-conductors-v"));
+        record(
+          "Service worker cache uses the current version",
+          appCaches.includes("fs-conductors-v57-cache-1")
+        );
       } catch (error) {
         record("Core app assets are precached", false, error.message);
       }
