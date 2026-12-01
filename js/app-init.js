@@ -1,4 +1,6 @@
   /* --- JSON BACKUP & RESTORE HANDLERS --- */
+  let pendingJSONBackup = null;
+
   function exportJSONBackup() {
     const state = loadAppState();
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
@@ -11,6 +13,60 @@
     showStatus("Backup JSON downloaded!");
   }
 
+  function getBackupEntryCount(value) {
+    return value && typeof value === "object" && !Array.isArray(value)
+      ? Object.keys(value).length
+      : 0;
+  }
+
+  function showJSONBackupPreview(importedData, file) {
+    pendingJSONBackup = importedData;
+    document.getElementById("backupPreviewFileName").innerText = file.name || "Selected backup";
+    const backupDate = new Date(importedData.lastModified || "");
+    document.getElementById("backupPreviewLastModified").innerText =
+      Number.isFinite(backupDate.getTime()) ? backupDate.toLocaleString() : "Not recorded";
+    document.getElementById("backupPreviewRoster").innerText = importedData.roster
+      .map(name => String(name))
+      .join(", ") || "No conductors";
+    document.getElementById("backupPreviewRosterCount").innerText = String(importedData.roster.length);
+    document.getElementById("backupPreviewRotationStart").innerText =
+      importedData.rotationStartDate || "Default rotation start";
+    const reminderCount = getBackupEntryCount(importedData.reminders);
+    const overrideCount = getBackupEntryCount(importedData.overrides);
+    const blackoutCount = getBackupEntryCount(importedData.blackouts);
+    const slotDetailCount = getBackupEntryCount(importedData.slotDetails);
+    document.getElementById("backupPreviewDetails").innerText = [
+      `${reminderCount} reminder${reminderCount === 1 ? "" : "s"}`,
+      `${overrideCount} date override${overrideCount === 1 ? "" : "s"}`,
+      `${blackoutCount} cancelled meeting${blackoutCount === 1 ? "" : "s"}`,
+      `${slotDetailCount} time/location override${slotDetailCount === 1 ? "" : "s"}`
+    ].join(" · ");
+    openAccessibleModal("restoreBackupModal", "btnCancelJSONBackupRestore");
+  }
+
+  function closeJSONBackupPreview() {
+    pendingJSONBackup = null;
+    closeAccessibleModal("restoreBackupModal");
+  }
+
+  function confirmJSONBackupRestore() {
+    if (!pendingJSONBackup) return;
+
+    const importedData = pendingJSONBackup;
+    recordUndoSnapshot("Restore JSON Backup", loadAppState());
+    ensureFieldTimestamps(importedData);
+    const nowTs = Date.now();
+    importedData.fieldTimestamps.core = nowTs;
+    Object.keys(importedData.reminders || {}).forEach(k => { importedData.fieldTimestamps.reminders[k] = nowTs; });
+    Object.keys(importedData.overrides || {}).forEach(k => { importedData.fieldTimestamps.overrides[k] = nowTs; });
+    Object.keys(importedData.blackouts || {}).forEach(k => { importedData.fieldTimestamps.blackouts[k] = nowTs; });
+    Object.keys(importedData.slotDetails || {}).forEach(k => { importedData.fieldTimestamps.slotDetails[k] = nowTs; });
+    pendingJSONBackup = null;
+    closeAccessibleModal("restoreBackupModal");
+    saveAppState(importedData);
+    showStatus("Schedule restored successfully!");
+  }
+
   function importJSONBackup(event) {
     const file = event.target.files[0];
     if (!file) return;
@@ -20,16 +76,7 @@
       try {
         const importedData = JSON.parse(e.target.result);
         if (importedData && Array.isArray(importedData.roster)) {
-          recordUndoSnapshot("Restore JSON Backup", loadAppState());
-          ensureFieldTimestamps(importedData);
-          const nowTs = Date.now();
-          importedData.fieldTimestamps.core = nowTs;
-          Object.keys(importedData.reminders || {}).forEach(k => { importedData.fieldTimestamps.reminders[k] = nowTs; });
-          Object.keys(importedData.overrides || {}).forEach(k => { importedData.fieldTimestamps.overrides[k] = nowTs; });
-          Object.keys(importedData.blackouts || {}).forEach(k => { importedData.fieldTimestamps.blackouts[k] = nowTs; });
-          Object.keys(importedData.slotDetails || {}).forEach(k => { importedData.fieldTimestamps.slotDetails[k] = nowTs; });
-          saveAppState(importedData);
-          showStatus("Schedule restored successfully!");
+          showJSONBackupPreview(importedData, file);
         } else {
           alert("Invalid backup file format. Expected a conductor schedule backup object.");
         }
@@ -37,6 +84,7 @@
         alert("Error reading JSON backup file: " + err.message);
       }
     };
+    reader.onerror = () => alert("Error reading JSON backup file.");
     reader.readAsText(file);
     event.target.value = "";
   }
@@ -55,7 +103,8 @@
           tradeModal: closeTradeModal,
           cloudSyncModal: closeCloudSyncModal,
           contactModal: closeContactModal,
-          shareModal: closeShareModal
+          shareModal: closeShareModal,
+          restoreBackupModal: closeJSONBackupPreview
         };
         const closeAction = closeActions[topmostModal.id];
         if (closeAction) closeAction();
