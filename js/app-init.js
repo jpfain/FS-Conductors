@@ -46,20 +46,20 @@
     trapModalFocus(e);
     if (e.key === "Escape") {
       closeAllDropdowns();
-      if (document.getElementById("timeLocModal").classList.contains("open")) {
-        closeTimeLocModal();
-      } else if (document.getElementById("cancelModal").classList.contains("open")) {
-        closeCancelModal();
-      } else if (document.getElementById("printModal").classList.contains("open")) {
-        closePrintModal();
-      } else if (document.getElementById("tradeModal").classList.contains("open")) {
-        closeTradeModal();
-      } else if (document.getElementById("cloudSyncModal").classList.contains("open")) {
-        closeCloudSyncModal();
-      } else if (document.getElementById("contactModal").classList.contains("open")) {
-        closeContactModal();
-      } else if (document.getElementById("shareModal").classList.contains("open")) {
-        closeShareModal();
+      const topmostModal = getTopmostModal();
+      if (topmostModal) {
+        const closeActions = {
+          timeLocModal: closeTimeLocModal,
+          cancelModal: closeCancelModal,
+          printModal: closePrintModal,
+          tradeModal: closeTradeModal,
+          cloudSyncModal: closeCloudSyncModal,
+          contactModal: closeContactModal,
+          shareModal: closeShareModal
+        };
+        const closeAction = closeActions[topmostModal.id];
+        if (closeAction) closeAction();
+        else closeAccessibleModal(topmostModal.id);
       } else if (document.getElementById("addConductorDrawer").classList.contains("open")) {
         toggleAddConductorDrawer(false);
       }

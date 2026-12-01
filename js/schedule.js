@@ -867,6 +867,8 @@
     currentViewMode = mode;
     document.getElementById("btnViewCalendar").className = mode === 'calendar' ? 'active' : 'outline';
     document.getElementById("btnViewTable").className = mode === 'table' ? 'active' : 'outline';
+    document.getElementById("btnViewCalendar").setAttribute("aria-pressed", String(mode === 'calendar'));
+    document.getElementById("btnViewTable").setAttribute("aria-pressed", String(mode === 'table'));
     document.getElementById("calendarViewSection").style.display = mode === 'calendar' ? 'block' : 'none';
     document.getElementById("tableViewSection").style.display = mode === 'table' ? 'block' : 'none';
     renderUI();

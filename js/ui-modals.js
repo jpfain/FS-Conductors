@@ -8,7 +8,9 @@
 
   function toggleStatsPanel() {
     const panel = document.getElementById("statsPanel");
+    const button = document.getElementById("btnToggleStats");
     const isOpen = panel.classList.toggle("open");
+    if (button) button.setAttribute("aria-expanded", String(isOpen));
     if (isOpen) {
       renderStatsPanel(loadAppState());
     }
@@ -22,13 +24,16 @@
     if (shouldOpen) {
       drawer.classList.add("open");
       btn.style.display = "none";
+      btn.setAttribute("aria-expanded", "true");
       setTimeout(() => document.getElementById("newConductorInput").focus(), 40);
     } else {
       drawer.classList.remove("open");
       btn.style.display = "inline-flex";
+      btn.setAttribute("aria-expanded", "false");
       document.getElementById("newConductorInput").value = "";
       document.getElementById("newConductorPhone").value = "";
       document.getElementById("newConductorEmail").value = "";
+      if (forceState === false) btn.focus({ preventScroll: true });
     }
   }
 
@@ -40,6 +45,8 @@
     if (!wasOpen) {
       target.classList.add("open");
       document.getElementById("menuBackdrop").classList.add("open");
+      const trigger = document.getElementById("toolsMenuButton");
+      if (trigger) trigger.setAttribute("aria-expanded", "true");
     }
   }
 
@@ -47,6 +54,8 @@
     document.querySelectorAll(".dropdown-menu.open").forEach(menu => {
       menu.classList.remove("open");
     });
+    const trigger = document.getElementById("toolsMenuButton");
+    if (trigger) trigger.setAttribute("aria-expanded", "false");
     const backdrop = document.getElementById("menuBackdrop");
     if (backdrop) backdrop.classList.remove("open");
   }

@@ -13,10 +13,11 @@
 </head>
 <body>
 
+<a class="skip-link" href="#mainContent">Skip to main content</a>
 <div id="menuBackdrop" class="menu-backdrop" onclick="closeAllDropdowns()"></div>
 <div id="printSheetContainer"></div>
 
-<div class="container">
+<div id="mainContent" class="container" tabindex="-1">
   <!-- STREAMLINED HEADER -->
   <header>
     <div class="title-group">
@@ -26,8 +27,8 @@
     </div>
     <div class="controls-group">
       <div class="view-toggle">
-        <button id="btnViewCalendar" class="active" onclick="setViewMode('calendar')">📅 Calendar</button>
-        <button id="btnViewTable" class="outline" onclick="setViewMode('table')">📋 Year List</button>
+        <button id="btnViewCalendar" class="active" onclick="setViewMode('calendar')" aria-pressed="true">📅 Calendar</button>
+        <button id="btnViewTable" class="outline" onclick="setViewMode('table')" aria-pressed="false">📋 Year List</button>
       </div>
       <select id="yearSelect" onchange="handleYearChange()" aria-label="Select Year"></select>
     </div>
@@ -81,7 +82,7 @@
 
         <!-- SYNC & TOOLS DROPDOWN -->
         <div class="dropdown">
-          <button type="button" class="light-blue-pill-btn" onclick="toggleDropdown('toolsMenu', event)">⚙️ Sync &amp; Tools ▾</button>
+          <button type="button" id="toolsMenuButton" class="light-blue-pill-btn" onclick="toggleDropdown('toolsMenu', event)" aria-haspopup="true" aria-expanded="false" aria-controls="toolsMenu">⚙️ Sync &amp; Tools ▾</button>
           <div id="toolsMenu" class="dropdown-menu">
             <div class="dropdown-header">
               <span>Sync &amp; Tools</span>
@@ -148,22 +149,22 @@
         <span class="roster-title">Approved Conductors</span>
         <span id="rosterCountBadge" class="roster-count">0</span>
         <button type="button" id="btnHistoryLock" class="lock-pill-btn" onclick="toggleHistoryLock()" title="Locks past Saturdays so roster edits never alter historical records">🔒 Past Locked</button>
-        <button type="button" id="btnToggleStats" class="outline roster-utility-btn" onclick="toggleStatsPanel()">📊 Stats</button>
+        <button type="button" id="btnToggleStats" class="outline roster-utility-btn" onclick="toggleStatsPanel()" aria-expanded="false" aria-controls="statsPanel">📊 Stats</button>
       </div>
       <div class="roster-header-actions">
         <div class="anchor-control">
           <label for="rotationStartDateInput">Start #1:</label>
           <input type="date" id="rotationStartDateInput" value="2026-11-14" onchange="updateRotationStartDate(this.value)">
         </div>
-        <button type="button" id="btnToggleAddConductor" class="accent" onclick="toggleAddConductorDrawer()">+ Add Conductor</button>
+        <button type="button" id="btnToggleAddConductor" class="accent" onclick="toggleAddConductorDrawer()" aria-expanded="false" aria-controls="addConductorDrawer">+ Add Conductor</button>
       </div>
     </div>
 
     <!-- FAIRNESS & LAST-SERVED STATS DRAWER -->
-    <div id="statsPanel" class="stats-drawer"></div>
+    <div id="statsPanel" class="stats-drawer" role="region" aria-label="Fairness and last-served statistics"></div>
 
     <!-- HIDDEN ENTRY FIELDS (REVEALED ON CLICK) -->
-    <div id="addConductorDrawer" class="add-conductor-drawer">
+    <div id="addConductorDrawer" class="add-conductor-drawer" role="region" aria-label="Add an approved conductor">
       <div class="drawer-top-bar">
         <span class="drawer-top-title">New Approved Conductor</span>
         <button type="button" class="dropdown-close-btn" onclick="toggleAddConductorDrawer(false)">✕ Close</button>

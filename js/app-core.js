@@ -145,6 +145,11 @@
   function syncModalBodyLock() {
     const anyModalOpen = document.querySelectorAll(".modal-backdrop.open").length > 0;
     document.body.classList.toggle("modal-open", anyModalOpen);
+    const mainContent = document.getElementById("mainContent");
+    if (mainContent) {
+      mainContent.toggleAttribute("inert", anyModalOpen);
+      mainContent.setAttribute("aria-hidden", String(anyModalOpen));
+    }
   }
 
   const modalReturnFocus = new WeakMap();
@@ -157,7 +162,7 @@
 
       if (!heading.id) heading.id = `${modal.id}Title`;
       card.setAttribute("role", "dialog");
-      card.setAttribute("aria-modal", "false");
+      card.setAttribute("aria-modal", "true");
       card.setAttribute("aria-labelledby", heading.id);
       card.tabIndex = -1;
       modal.setAttribute("aria-hidden", "true");
@@ -206,6 +211,7 @@
     }
     modal.classList.add("open");
     syncAccessibleModalState();
+    syncModalBodyLock();
     focusModal(modal, preferredTargetId);
   }
 
@@ -213,6 +219,7 @@
     const modal = document.getElementById(modalId);
     modal.classList.remove("open");
     syncAccessibleModalState();
+    syncModalBodyLock();
 
     const focusSnapshot = modalReturnFocus.get(modal);
     modalReturnFocus.delete(modal);

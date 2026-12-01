@@ -83,6 +83,76 @@
       if (appReady) {
         record("Cloud sync status is accessible", frameWindow.document.getElementById("cloudSyncStatusDetail")?.getAttribute("aria-live") === "polite");
         record(
+          "App has an accessible skip link",
+          frameWindow.document.querySelector(".skip-link")?.getAttribute("href") === "#mainContent"
+        );
+        record(
+          "View controls expose pressed state",
+          frameWindow.document.getElementById("btnViewCalendar").getAttribute("aria-pressed") === "true" &&
+            frameWindow.document.getElementById("btnViewTable").getAttribute("aria-pressed") === "false"
+        );
+        record(
+          "Modal dialogs expose accessible names and modal state",
+          frameWindow.document.querySelectorAll(".modal-backdrop.open").length === 0 &&
+            (() => {
+              frameWindow.openPrintModal();
+              const card = frameWindow.document.querySelector("#printModal .modal-card");
+              const pass = card.getAttribute("role") === "dialog" &&
+                card.getAttribute("aria-modal") === "true" &&
+                card.getAttribute("aria-labelledby") === "printModalTitle";
+              frameWindow.closePrintModal();
+              return pass;
+            })()
+        );
+        record(
+          "Drawer and dropdown controls expose expanded state",
+          frameWindow.document.getElementById("btnToggleAddConductor").getAttribute("aria-controls") === "addConductorDrawer" &&
+            frameWindow.document.getElementById("toolsMenuButton").getAttribute("aria-expanded") === "false"
+        );
+        try {
+          const local = {
+            roster: ["A", "B", "C"],
+            blackouts: { "2027-01-09": "Local reason" },
+            fieldTimestamps: {
+              core: 1000,
+              reminders: {},
+              overrides: {},
+              blackouts: { "2027-01-09": 3000 },
+              slotDetails: {}
+            },
+            lastModified: "2026-01-01T00:00:00.000Z"
+          };
+          const remote = {
+            roster: ["A"],
+            blackouts: {
+              "2027-01-09": "Stale remote reason",
+              "2027-01-23": "Remote-only reason"
+            },
+            fieldTimestamps: {
+              core: 2000,
+              reminders: {},
+              overrides: {},
+              blackouts: {
+                "2027-01-09": 2000,
+                "2027-01-23": 2500
+              },
+              slotDetails: {}
+            },
+            lastModified: "2026-02-01T00:00:00.000Z"
+          };
+          const merged = frameWindow.mergeScheduleStates(local, remote);
+          record(
+            "Cross-tab merge preserves fuller roster and resolves date conflicts by field timestamp",
+            merged.roster.length === 3 &&
+              merged.blackouts["2027-01-09"] === "Local reason" &&
+              merged.blackouts["2027-01-23"] === "Remote-only reason" &&
+              local.roster.length === 3 &&
+              remote.roster.length === 1
+          );
+        } catch (error) {
+          record("Cross-tab schedule merge conflict handling", false, error.message);
+        }
+        record(
           "Update and retry controls are wired",
           typeof frameWindow.installAppUpdate === "function" &&
             typeof frameWindow.retryCloudSync === "function"

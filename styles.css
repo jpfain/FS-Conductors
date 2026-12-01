@@ -1038,6 +1038,22 @@
     .badge-reminded.status-needs_sub { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
 
     /* Modal Styles with Sticky Exit Bar & Nested Layering */
+    .skip-link {
+      position: fixed;
+      left: 12px;
+      top: 12px;
+      z-index: 2000;
+      transform: translateY(-160%);
+      background: #ffffff;
+      color: #1e3a8a;
+      border: 2px solid #1e3a8a;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .skip-link:focus { transform: translateY(0); }
+
     .modal-backdrop {
       display: none;
       position: fixed;
