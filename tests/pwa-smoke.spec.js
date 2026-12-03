@@ -13,8 +13,12 @@ test("PWA smoke suite passes", async ({ page }, testInfo) => {
   const failures = await page.locator("#results .fail").count();
   expect(failures, `Smoke suite failed:\n${await page.locator("#results").innerText()}`).toBe(0);
 
+  await page.goto("/index.html");
+  const calendarLegend = page.getByLabel("Calendar legend");
+  await expect(calendarLegend).toBeVisible();
+  await expect(calendarLegend.locator(".legend-item")).toHaveCount(4);
+
   if (testInfo.project.name === "mobile") {
-    await page.goto("/index.html");
     await expect(page.getByRole("heading", { name: "Conductor Schedule" })).toBeVisible();
 
     const layout = await page.evaluate(() => ({

@@ -95,6 +95,12 @@
           frameWindow.document.getElementById("btnViewCalendar").getAttribute("aria-pressed") === "true" &&
             frameWindow.document.getElementById("btnViewTable").getAttribute("aria-pressed") === "false"
         );
+        const calendarLegend = frameWindow.document.querySelector(".calendar-legend");
+        record(
+          "Calendar legend identifies today, meetings, past dates, and cancellations",
+          calendarLegend?.getAttribute("aria-label") === "Calendar legend" &&
+            calendarLegend.querySelectorAll(".legend-item").length === 4
+        );
         record(
           "Modal dialogs expose accessible names and modal state",
           frameWindow.document.querySelectorAll(".modal-backdrop.open").length === 0 &&
