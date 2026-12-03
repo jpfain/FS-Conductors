@@ -953,7 +953,7 @@
       cell.className = "day-cell";
 
       const isToday = today.getFullYear() === year && today.getMonth() === month && today.getDate() === day;
-      if (isToday) cell.style.border = "2px solid var(--danger)";
+      if (isToday) cell.classList.add("today");
 
       const is2ndSaturday = day === meetingSaturdays.second;
       const is4thSaturday = day === meetingSaturdays.fourth;

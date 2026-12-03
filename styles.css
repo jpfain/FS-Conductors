@@ -866,6 +866,38 @@
 
     .nav-header h2 { font-size: 1.2rem; margin: 0; color: #1e293b; }
 
+    .calendar-legend {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      margin: -4px 0 10px;
+      color: #475569;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .legend-swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      border: 2px solid transparent;
+      flex: 0 0 auto;
+    }
+
+    .legend-today { border-color: var(--danger); background: #ffffff; }
+    .legend-meeting { border-color: var(--meeting-border); background: var(--meeting-bg); }
+    .legend-past { border-color: #94a3b8; background: #eef2f6; }
+    .legend-cancelled { border-color: var(--danger); background: var(--blackout-bg); }
+
     /* Calendar Grid View */
     .calendar-grid {
       display: grid;
@@ -900,6 +932,7 @@
     .day-cell.meeting { background: var(--meeting-bg); border: 2px solid var(--meeting-border); }
     .day-cell.meeting.past-locked { background: #eef2f6; border-color: #94a3b8; }
     .day-cell.blackout { background: var(--blackout-bg); border: 2px solid var(--danger); }
+    .day-cell.today { border: 2px solid var(--danger); }
 
     .meeting-tag {
       font-size: 0.68rem;
@@ -1540,6 +1573,11 @@
       .calendar-grid { gap: 3px; }
       .day-cell { min-height: 85px; padding: 4px; }
       .day-header { font-size: 0.75rem; padding: 4px; }
+      .calendar-legend {
+        justify-content: flex-start;
+        margin: 0 0 8px;
+        gap: 5px 10px;
+      }
       table.year-table th:nth-child(3), table.year-table td:nth-child(3) { display: none; }
       .modal-actions button { flex: 1 1 auto; }
       .dropdown-menu { left: 0; right: auto; }
