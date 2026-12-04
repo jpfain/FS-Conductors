@@ -526,6 +526,55 @@
               pushedState &&
               pushedState.roster[0] === "New cloud roster"
           );
+
+          frameWindow.saveGistConfig({
+            token: "smoke-test-token-not-a-real-credential",
+            gistId: "smoke-test-gist",
+            autoSync: true,
+            lastSyncError: "",
+            pendingOfflineSync: false,
+            pendingPush: false
+          });
+          frameWindow.dispatchEvent(new Event("offline"));
+          const offlineConfig = frameWindow.loadGistConfig();
+          record(
+            "Offline state saves pending sync work and updates the status pill",
+            offlineConfig.pendingOfflineSync &&
+              frameWindow.document.getElementById("cloudSyncPill").innerText.includes("Offline")
+          );
+
+          frameWindow.saveGistConfig({
+            token: "smoke-test-token-not-a-real-credential",
+            gistId: "smoke-test-gist",
+            autoSync: true,
+            lastSyncError: "",
+            pendingOfflineSync: false,
+            pendingPush: false
+          });
+          frameWindow.fetch = async () => ({ ok: false, status: 500 });
+          await frameWindow.pushToGitHubGist(true);
+          const failedPushConfig = frameWindow.loadGistConfig();
+          record(
+            "Failed pushes remain retryable and expose a sync error",
+            failedPushConfig.pendingPush &&
+              !!failedPushConfig.lastSyncError &&
+              frameWindow.document.getElementById("cloudSyncPill").innerText.includes("Sync Error")
+          );
+
+          frameWindow.saveGistConfig({
+            token: "smoke-test-token-not-a-real-credential",
+            gistId: "smoke-test-gist",
+            autoSync: true,
+            lastSyncError: "",
+            lastSyncConflictAt: new Date().toISOString(),
+            pendingOfflineSync: false,
+            pendingPush: false
+          });
+          frameWindow.updateCloudSyncPill();
+          record(
+            "Resolved concurrent edits are visible in cloud sync status",
+            frameWindow.document.getElementById("cloudSyncPill").innerText.includes("Conflict Merged")
+          );
         } catch (error) {
           record("Cloud merge and replacement safeguards", false, error.message);
         } finally {
@@ -688,7 +737,7 @@
         const appCaches = cacheNames.filter(name => name.startsWith("fs-conductors-v"));
         record(
           "Service worker cache uses the current version",
-          appCaches.includes("fs-conductors-v60-cache-1")
+          appCaches.includes("fs-conductors-v61-cache-1")
         );
       } catch (error) {
         record("Core app assets are precached", false, error.message);

@@ -78,6 +78,11 @@
         pill.classList.add("error");
         pill.innerText = "☁️ Sync Error";
         pill.title = `Last sync error: ${cfg.lastSyncError}`;
+      } else if (cfg.lastSyncConflictAt && !cfg.pendingOfflineSync && !cfg.pendingPush) {
+        const conflictTime = new Date(cfg.lastSyncConflictAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+        pill.classList.add("connected");
+        pill.innerText = "☁️ Conflict Merged";
+        pill.title = `Concurrent edits were merged and synchronized at ${conflictTime}`;
       } else if (cfg.pendingOfflineSync) {
         pill.classList.add("offline");
         pill.innerText = "☁️ Offline Saved";
@@ -379,10 +384,20 @@
         cfg.pendingPush = true;
         cfg.lastSyncError = "";
         saveGistConfig(cfg);
+        if (detail) {
+          detail.style.color = "#92400e";
+          detail.innerText = "📴 Offline Saved — will merge & upload when reconnected.";
+        }
         if (!silent) showStatus("📴 Offline Saved — will upload when reconnected.");
       } else {
         cfg.lastSyncError = err.message;
+        cfg.pendingOfflineSync = false;
+        cfg.pendingPush = true;
         saveGistConfig(cfg);
+        if (detail) {
+          detail.style.color = "#991b1b";
+          detail.innerText = `❌ Push failed: ${err.message}\nRetry Sync is available to try again.`;
+        }
         if (!silent) alert("Cloud push failed: " + err.message);
       }
     } finally {
@@ -500,12 +515,22 @@
     } catch (err) {
       if (!navigator.onLine || err.name === "TypeError") {
         cfg.lastSyncError = "";
+        cfg.pendingOfflineSync = true;
+        cfg.pendingPush = cfg.pendingPush === true;
         saveGistConfig(cfg);
         updateCloudSyncPill();
+        if (detail) {
+          detail.style.color = "#92400e";
+          detail.innerText = "📴 Currently offline — using local schedule.";
+        }
         if (!silent) showStatus("📴 Currently offline — using local schedule.");
       } else {
         cfg.lastSyncError = err.message;
         saveGistConfig(cfg);
+        if (detail) {
+          detail.style.color = "#991b1b";
+          detail.innerText = `❌ Pull failed: ${err.message}\nRetry Sync is available to try again.`;
+        }
         if (!silent) alert("Cloud pull failed: " + err.message);
       }
     } finally {

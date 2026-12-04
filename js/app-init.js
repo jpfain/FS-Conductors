@@ -194,9 +194,27 @@
   });
   window.addEventListener('online', () => {
     updateCloudSyncPill();
-    syncWithGitHubGist(true, 0);
+    const cfg = loadGistConfig();
+    if (cfg.pendingOfflineSync || cfg.pendingPush) {
+      pushToGitHubGist(true);
+    } else {
+      syncWithGitHubGist(true, 0);
+    }
   });
   window.addEventListener('offline', () => {
+    const cfg = loadGistConfig();
+    if (cfg.token && cfg.gistId) {
+      cfg.pendingOfflineSync = true;
+      cfg.pendingPush = cfg.pendingPush === true;
+      cfg.lastSyncError = "";
+      saveGistConfig(cfg);
+      const detail = document.getElementById("cloudSyncStatusDetail");
+      if (detail) {
+        detail.style.color = "#92400e";
+        detail.innerText = "📴 Offline — edits remain saved locally and will sync when reconnected.";
+      }
+      showStatus("📴 Offline — using local schedule.");
+    }
     updateCloudSyncPill();
   });
 
