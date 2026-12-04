@@ -17,6 +17,8 @@ test("PWA smoke suite passes", async ({ page }, testInfo) => {
   const calendarLegend = page.getByLabel("Calendar legend");
   await expect(calendarLegend).toBeVisible();
   await expect(calendarLegend.locator(".legend-item")).toHaveCount(4);
+  await expect(page.locator("#cloudSyncPill")).toBeVisible();
+  await expect(page.locator("#toolsMenu").getByRole("button", { name: /Cloud Sync/ })).toHaveCount(0);
 
   if (testInfo.project.name === "mobile") {
     await expect(page.getByRole("heading", { name: "Conductor Schedule" })).toBeVisible();
