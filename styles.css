@@ -1420,6 +1420,31 @@
       margin-bottom: 14px;
     }
 
+    .change-log-list {
+      max-height: min(52vh, 480px);
+      overflow-y: auto;
+      margin: 10px 0 16px;
+      padding: 0;
+      list-style: none;
+    }
+    .change-log-entry {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+    .change-log-entry > time {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+    .change-log-entry ul {
+      margin: 0;
+      padding-left: 20px;
+      font-size: 0.84rem;
+    }
+    .change-log-entry li + li { margin-top: 3px; }
     .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
 
     .modal-actions-split {

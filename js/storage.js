@@ -193,11 +193,13 @@ function signalScheduleStorageChange() {
 }
 
 function persistScheduleState(state) {
+  const previousState = cachedScheduleState ? cloneScheduleState(cachedScheduleState) : null;
   cacheScheduleState(state);
 
   if (appStorageMode === "indexedDB") {
     return writeIndexedScheduleState(state).then(() => {
       removeLocalStorageValue(SCHEDULE_STATE_STORAGE_KEY);
+      recordScheduleChange(previousState, state);
       signalScheduleStorageChange();
       renderStorageStatus();
     }).catch((error) => {
@@ -205,6 +207,7 @@ function persistScheduleState(state) {
       appStorageMode = "localStorage";
       const saved = setLocalStorageValue(SCHEDULE_STATE_STORAGE_KEY, JSON.stringify(state));
       if (!saved) throw new Error("Schedule changes could not be saved to IndexedDB or browser storage.");
+      recordScheduleChange(previousState, state);
       signalScheduleStorageChange();
       renderStorageStatus();
     });
@@ -212,6 +215,7 @@ function persistScheduleState(state) {
 
   const saved = setLocalStorageValue(SCHEDULE_STATE_STORAGE_KEY, JSON.stringify(state));
   if (!saved) return Promise.reject(new Error("Schedule changes could not be saved to this browser."));
+  recordScheduleChange(previousState, state);
   signalScheduleStorageChange();
   renderStorageStatus();
   return Promise.resolve();

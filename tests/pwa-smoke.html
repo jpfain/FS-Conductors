@@ -114,6 +114,57 @@
               return pass;
             })()
         );
+        try {
+          const before = frameWindow.loadAppState();
+          const targetSlot = frameWindow.getAllScheduleSlots(before)
+            .find(slot => slot.dateKey >= frameWindow.getTodayLocalKey());
+          const replacement = before.roster.find(name => name !== targetSlot?.conductor);
+          const after = JSON.parse(JSON.stringify(before));
+          after.defaultTime = "10:00 AM";
+          if (targetSlot && replacement) {
+            after.overrides[targetSlot.dateKey] = replacement;
+          }
+          const changes = frameWindow.getScheduleChangeDetails(before, after);
+          const digest = frameWindow.buildScheduleChangeDigest([{
+            sequence: 1,
+            timestamp: "2026-01-01T12:00:00.000Z",
+            changes
+          }]);
+          const logKey = "conductor_schedule_change_log";
+          const previousLog = frameWindow.localStorage.getItem(logKey);
+          let logPersistencePassed = false;
+          try {
+            frameWindow.removeLocalStorageValue(logKey);
+            frameWindow.recordScheduleChange(before, after);
+            const logData = frameWindow.readScheduleChangeLog();
+            logPersistencePassed = logData &&
+              frameWindow.getUnsharedScheduleChanges(logData).length === 1;
+            frameWindow.renderScheduleChangeLog();
+            frameWindow.markScheduleChangesShared();
+            logPersistencePassed = logPersistencePassed &&
+              frameWindow.getUnsharedScheduleChanges(frameWindow.readScheduleChangeLog()).length === 0;
+          } finally {
+            if (previousLog === null) {
+              frameWindow.removeLocalStorageValue(logKey);
+            } else {
+              frameWindow.setLocalStorageValue(logKey, previousLog);
+            }
+          }
+          record(
+            "Change log persists edits and marks shared changes",
+            logPersistencePassed
+          );
+          record(
+            "Change log formats schedule edits as a shareable digest",
+            changes.some(change => change.includes("Default meeting time changed")) &&
+              (!targetSlot || !replacement || changes.some(change => change.includes(targetSlot.dateKey) || change.includes(targetSlot.formattedDate))) &&
+              digest.includes("FS Conductor Schedule - Changes since last shared") &&
+              digest.includes("Default meeting time changed")
+          );
+        } catch (error) {
+          record("Change log persists edits and marks shared changes", false, error.message);
+          record("Change log formats schedule edits as a shareable digest", false, error.message);
+        }
         record(
           "Drawer and dropdown controls expose expanded state",
           frameWindow.document.getElementById("btnToggleAddConductor").getAttribute("aria-controls") === "addConductorDrawer" &&
@@ -720,7 +771,7 @@
       }
 
       try {
-        const requiredAssets = ["index.html", "styles.css", "js/storage.js", "js/cloud-sync.js"];
+        const requiredAssets = ["index.html", "styles.css", "js/storage.js", "js/cloud-sync.js", "js/change-log.js"];
         const cachedAssets = await waitFor(async () => {
           const cacheName = (await frameWindow.caches.keys())
             .filter(name => name.startsWith("fs-conductors-v"))
@@ -737,7 +788,7 @@
         const appCaches = cacheNames.filter(name => name.startsWith("fs-conductors-v"));
         record(
           "Service worker cache uses the current version",
-          appCaches.includes("fs-conductors-v61-cache-1")
+          appCaches.includes("fs-conductors-v62-cache-1")
         );
       } catch (error) {
         record("Core app assets are precached", false, error.message);

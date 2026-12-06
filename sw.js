@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fs-conductors-v61-cache-1';
+const CACHE_NAME = 'fs-conductors-v62-cache-1';
 const CACHE_PREFIX = 'fs-conductors-';
 const ASSETS_TO_CACHE = [
   './',
@@ -10,6 +10,7 @@ const ASSETS_TO_CACHE = [
   './js/cloud-sync.js',
   './js/schedule.js',
   './js/sharing.js',
+  './js/change-log.js',
   './js/app-init.js',
   './manual.html',
   './manual-assets/common-tasks-sharing.png',

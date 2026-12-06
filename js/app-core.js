@@ -1,4 +1,4 @@
-  const APP_VERSION = "v61";
+  const APP_VERSION = "v62";
   let currentDate = new Date();
   let currentViewMode = "calendar";
   const monthNames = [
