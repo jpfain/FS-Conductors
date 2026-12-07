@@ -541,20 +541,6 @@
       font-size: 0.73rem;
     }
 
-    .roster-assignment-row--sent {
-      display: block;
-    }
-
-    .roster-assignment-row--sent .roster-assignment-date {
-      display: none;
-    }
-
-    .roster-assignment-row--sent .reminder-sent-pill {
-      width: 100%;
-      min-height: 44px;
-      box-sizing: border-box;
-    }
-
     .roster-assignment-date {
       flex: 1;
       min-width: 0;
@@ -1714,7 +1700,6 @@
         min-height: 44px;
         font-size: 0.9rem;
       }
-      .roster-assignment-row--sent { min-height: 56px; }
       .roster-assignment-pending { font-size: 0.9rem; }
       .roster-mark-sent {
         min-height: 44px;

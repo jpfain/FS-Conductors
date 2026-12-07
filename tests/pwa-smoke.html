@@ -312,7 +312,6 @@
             "Conductor list tracks sent and pending status separately for each upcoming date",
             upcomingDates.length > 1 &&
               rosterRows.length === upcomingDates.length &&
-              sentRow?.classList.contains("roster-assignment-row--sent") &&
               sentRow?.querySelector(".pill-cycle-text").getAttribute("aria-label").includes(sentDate.formattedDate) &&
               pendingRow?.querySelector(".roster-mark-sent").getAttribute("aria-label").includes(pendingDate.formattedDate)
           );

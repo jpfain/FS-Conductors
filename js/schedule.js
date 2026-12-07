@@ -754,7 +754,6 @@
 
           const reminder = getReminderForSlot(slot.dateKey, name, state);
           if (reminder) {
-            row.classList.add("roster-assignment-row--sent");
             const statusClass = reminder.status !== "sent" ? ` status-${reminder.status}` : "";
             const pill = document.createElement("div");
             pill.className = `reminder-sent-pill${statusClass}`;

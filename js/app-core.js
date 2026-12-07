@@ -647,7 +647,8 @@
       return `Confirmed on ${statusDateStr}`;
     }
     if (remInfo.status === "requested_sub") {
-      return forPrint ? `Requested Sub (Sent ${sentDateStr})` : "Requested Sub";
+      if (forPrint) return `Requested Sub (Sent ${sentDateStr})`;
+      return `Requested Sub on ${statusDateStr}`;
     }
     if (remInfo.status === "fulfilled") {
       return "Assignment fulfilled";
