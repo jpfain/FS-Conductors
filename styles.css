@@ -541,6 +541,20 @@
       font-size: 0.73rem;
     }
 
+    .roster-assignment-row--sent {
+      display: block;
+    }
+
+    .roster-assignment-row--sent .roster-assignment-date {
+      display: none;
+    }
+
+    .roster-assignment-row--sent .reminder-sent-pill {
+      width: 100%;
+      min-height: 44px;
+      box-sizing: border-box;
+    }
+
     .roster-assignment-date {
       flex: 1;
       min-width: 0;
@@ -1677,6 +1691,41 @@
 
       .roster-list-summary { min-height: 44px; margin-top: 10px; }
       .roster-list-details[open] .roster-tags { margin-top: 10px; }
+      .tag {
+        padding: 12px;
+        gap: 9px;
+      }
+      .tag-name { font-size: 1.08rem; }
+      .tag-num {
+        width: 44px;
+        height: 44px;
+        font-size: 1.1rem;
+      }
+      .tag-tally {
+        min-height: 44px;
+        min-width: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.95rem;
+      }
+      .roster-assignment-heading { font-size: 0.95rem; }
+      .roster-assignment-row {
+        min-height: 44px;
+        font-size: 0.9rem;
+      }
+      .roster-assignment-row--sent { min-height: 56px; }
+      .roster-assignment-pending { font-size: 0.9rem; }
+      .roster-mark-sent {
+        min-height: 44px;
+        min-width: 96px;
+        padding: 6px 12px;
+        font-size: 0.95rem;
+      }
+      .reminder-sent-pill {
+        font-size: 0.95rem;
+        padding: 6px 10px;
+      }
       .tag-actions { gap: 8px; }
       .tag-icon-btn { min-height: 44px; }
 
