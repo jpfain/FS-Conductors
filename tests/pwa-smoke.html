@@ -594,7 +594,12 @@
           };
           frameWindow.publishScheduleState = () => {};
           frameWindow.renderUI = () => {};
-          frameWindow.saveGistConfig({ token: "smoke-test-token-not-a-real-credential", gistId: "smoke-test-gist", autoSync: false });
+          frameWindow.saveGistConfig({
+            token: "smoke-test-token-not-a-real-credential",
+            gistId: "smoke-test-gist",
+            autoSync: false,
+            lastSyncConflictAt: "2026-01-01T12:00:00.000Z"
+          });
           frameWindow.document.getElementById("statusMsg").innerText = "Schedule restored successfully!";
           await frameWindow.pullFromGitHubGist(false, true);
           record(
@@ -603,6 +608,12 @@
               persistedCloudMerge.roster[0] === "New cloud roster" &&
               recoverySnapshot === localState &&
               frameWindow.document.getElementById("statusMsg").innerText === "Schedule restored successfully!"
+          );
+          const syncedConfig = frameWindow.loadGistConfig();
+          record(
+            "A later conflict-free sync clears the resolved-conflict status",
+            !syncedConfig.lastSyncConflictAt &&
+              !frameWindow.document.getElementById("cloudSyncPill").innerText.includes("Conflict Merged")
           );
           persistedCloudMerge = null;
           recoverySnapshot = null;

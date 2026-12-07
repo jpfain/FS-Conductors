@@ -370,6 +370,7 @@
       cfg.lastSyncError = "";
       cfg.pendingOfflineSync = false;
       cfg.pendingPush = false;
+      if (!skipPreMerge) cfg.lastSyncConflictAt = "";
       lastAutoCloudPull = Date.now();
       saveGistConfig(cfg);
 
@@ -457,6 +458,7 @@
         cfg.lastSyncError = "";
         cfg.pendingOfflineSync = false;
         cfg.pendingPush = false;
+        cfg.lastSyncConflictAt = "";
         saveGistConfig(cfg);
         renderUI();
         if (detail) {
@@ -473,6 +475,7 @@
         cfg.lastPullAt = now.toISOString();
         cfg.lastSyncError = "";
         if (concurrentEdits) cfg.lastSyncConflictAt = now.toISOString();
+        else cfg.lastSyncConflictAt = "";
 
         if (localChanged) {
           await saveCloudRecoveryBackup(localState);
