@@ -106,8 +106,8 @@
         pill.title = syncedTitle;
       }
     } else {
-      pill.innerText = "☁️ Local Only";
-      pill.title = "Configure or check GitHub Gist Cloud Sync";
+      pill.innerText = "☁️ Local Only — Not Syncing";
+      pill.title = "This schedule is saved only in this browser. Configure Cloud Sync to share it with other browsers or devices.";
     }
   }
 
@@ -182,7 +182,7 @@
     } else if (cfg.token && cfg.gistId) {
       statusLines.unshift("Connected. Tap Pull or Push to sync immediately.");
     } else {
-      statusLines.unshift("Not connected yet. Data is currently stored locally on this device.");
+      statusLines.unshift("Not syncing: this schedule is saved only in this browser. To share it across browsers or devices, connect each one to the same Gist.");
     }
     detail.innerText = statusLines.join("\n");
 

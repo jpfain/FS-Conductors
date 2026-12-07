@@ -40,8 +40,8 @@
       <button type="button" class="success" onclick="installAppUpdate()">Update now</button>
       <button type="button" class="outline" onclick="dismissAppUpdatePrompt()">Later</button>
     </div>
-    <p id="storageStatus" class="storage-status" role="status" aria-live="polite"></p>
   </div>
+  <p id="storageStatus" class="storage-status" role="status" aria-live="polite"></p>
 
   <!-- UP NEXT QUICK-ACTION BANNER -->
   <div id="upNextBanner" class="up-next-card" style="display: none;">
@@ -438,7 +438,7 @@
       <strong>How to sync Mac, iPhone &amp; iPad automatically:</strong><br>
       1. On GitHub.com, go to <strong>Settings → Developer settings → Personal access tokens → Tokens (classic)</strong> and generate a token with only the <strong><code>gist</code></strong> checkbox selected.<br>
       2. Paste the token below and tap <strong>Save &amp; Connect</strong> (leave Gist ID blank on your first device to create one automatically).<br>
-      3. Copy the Gist ID to your other devices and enter the token separately on each one. The token is saved in this browser so it survives reloads; it is not shared with other devices.
+      3. On every browser or device you want to sync, enter the same Gist ID and its own copy of the token. Sync settings and local schedules are not shared between browsers. The token is saved in that browser so it survives reloads; it is not shared with other devices.
       <br><strong>Security:</strong> The token is stored in this browser's local storage, which is not encrypted. Avoid saving it on shared devices or browser profiles.
       <br>Clearing the token and saving switches this browser to Local mode and removes its saved token and Gist ID. It does not delete the Gist or disconnect other devices.
     </div>

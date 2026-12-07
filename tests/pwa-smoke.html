@@ -565,6 +565,17 @@
         };
         const originalCloudStatus = frameWindow.document.getElementById("statusMsg").innerText;
         try {
+          frameWindow.saveGistConfig({ token: "", gistId: "", autoSync: false });
+          const localOnlyPill = frameWindow.document.getElementById("cloudSyncPill");
+          frameWindow.openCloudSyncModal();
+          record(
+            "Unconfigured cloud sync explains that schedules are browser-local",
+            localOnlyPill.innerText.includes("Not Syncing") &&
+              localOnlyPill.title.includes("only in this browser") &&
+              frameWindow.document.getElementById("cloudSyncStatusDetail").innerText.includes("same Gist")
+          );
+          frameWindow.closeCloudSyncModal();
+
           const localState = {
             roster: ["Old local roster"],
             fieldTimestamps: { core: 1000, reminders: {}, overrides: {}, blackouts: {}, slotDetails: {} },
