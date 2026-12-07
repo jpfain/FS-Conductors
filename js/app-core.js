@@ -379,16 +379,30 @@
     allKeys.forEach(dateKey => {
       const hasLocalTs = localTsMap && typeof localTsMap[dateKey] === "number";
       const hasRemoteTs = remoteTsMap && typeof remoteTsMap[dateKey] === "number";
+      const hasLocalValue = localObj && localObj[dateKey] !== undefined;
+      const hasRemoteValue = remoteObj && remoteObj[dateKey] !== undefined;
+
+      if (hasLocalValue && !hasRemoteValue && !hasRemoteTs) {
+        mergedObj[dateKey] = localObj[dateKey];
+        mergedTs[dateKey] = hasLocalTs ? localTsMap[dateKey] : localCoreTs;
+        return;
+      }
+      if (hasRemoteValue && !hasLocalValue && !hasLocalTs) {
+        mergedObj[dateKey] = remoteObj[dateKey];
+        mergedTs[dateKey] = hasRemoteTs ? remoteTsMap[dateKey] : remoteCoreTs;
+        return;
+      }
+
       const lTime = hasLocalTs ? localTsMap[dateKey] : localCoreTs;
       const rTime = hasRemoteTs ? remoteTsMap[dateKey] : remoteCoreTs;
 
       if (rTime > lTime) {
-        if (remoteObj && remoteObj[dateKey] !== undefined) {
+        if (hasRemoteValue) {
           mergedObj[dateKey] = remoteObj[dateKey];
         }
         mergedTs[dateKey] = rTime;
       } else {
-        if (localObj && localObj[dateKey] !== undefined) {
+        if (hasLocalValue) {
           mergedObj[dateKey] = localObj[dateKey];
         }
         mergedTs[dateKey] = lTime;

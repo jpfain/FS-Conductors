@@ -218,6 +218,34 @@
               local.roster.length === 3 &&
               remote.roster.length === 1
           );
+          const cancellationMerge = frameWindow.mergeScheduleStates(
+            {
+              roster: ["A"],
+              blackouts: { "2027-02-13": "Existing cancellation" },
+              fieldTimestamps: {
+                core: 1000,
+                reminders: {},
+                overrides: {},
+                blackouts: { "2027-02-13": 2000 },
+                slotDetails: {}
+              }
+            },
+            {
+              roster: ["A"],
+              blackouts: {},
+              fieldTimestamps: {
+                core: 3000,
+                reminders: {},
+                overrides: {},
+                blackouts: {},
+                slotDetails: {}
+              }
+            }
+          );
+          record(
+            "Cross-tab merge preserves dated cancellations omitted by a newer unrelated state",
+            cancellationMerge.blackouts["2027-02-13"] === "Existing cancellation"
+          );
         } catch (error) {
           record("Cross-tab schedule merge conflict handling", false, error.message);
         }
