@@ -279,6 +279,48 @@
           record("Past-date lock today boundary", false, error.message);
         }
         try {
+          const rosterFixture = JSON.parse(JSON.stringify(frameWindow.loadAppState()));
+          rosterFixture.roster = ["Smoke Test Conductor"];
+          rosterFixture.contacts = {};
+          rosterFixture.unavailability = {};
+          rosterFixture.blackouts = {};
+          rosterFixture.overrides = {};
+          rosterFixture.reminders = {};
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+          const endOfWindow = new Date(today.getFullYear(), today.getMonth() + 12, 1);
+          const upcomingDates = frameWindow.getAllScheduleSlots(rosterFixture)
+            .filter(slot => slot.conductor === "Smoke Test Conductor" &&
+              slot.slotDate >= today &&
+              slot.slotDate < endOfWindow);
+          const sentDate = upcomingDates[0];
+          const pendingDate = upcomingDates[1];
+          if (!sentDate || !pendingDate) throw new Error("The fixture must include two upcoming assignments.");
+          rosterFixture.reminders[sentDate.dateKey] = {
+            conductor: "Smoke Test Conductor",
+            sentDate: frameWindow.getTodayLocalKey(),
+            statusDate: frameWindow.getTodayLocalKey(),
+            status: "assignment_sent"
+          };
+          frameWindow.renderRoster(rosterFixture);
+          const rosterRows = [...frameWindow.document.querySelectorAll(
+            "#rosterContainer .roster-assignment-row"
+          )];
+          const sentRow = rosterRows.find(row => row.dataset.dateKey === sentDate.dateKey);
+          const pendingRow = rosterRows.find(row => row.dataset.dateKey === pendingDate.dateKey);
+          record(
+            "Conductor list tracks sent and pending status separately for each upcoming date",
+            upcomingDates.length > 1 &&
+              rosterRows.length === upcomingDates.length &&
+              sentRow?.querySelector(".pill-cycle-text").getAttribute("aria-label").includes(sentDate.formattedDate) &&
+              pendingRow?.querySelector(".roster-mark-sent").getAttribute("aria-label").includes(pendingDate.formattedDate)
+          );
+        } catch (error) {
+          record("Conductor list tracks status per upcoming date", false, error.message);
+        } finally {
+          frameWindow.renderRoster(frameWindow.loadAppState());
+        }
+        try {
           const february2024 = frameWindow.getMeetingSaturdays(2024, 1);
           const may2024 = frameWindow.getMeetingSaturdays(2024, 4);
           const may2021 = frameWindow.getMeetingSaturdays(2021, 4);

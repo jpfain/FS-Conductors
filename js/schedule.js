@@ -702,20 +702,19 @@
       const contact = (state.contacts && state.contacts[name]) || {};
       const unavail = (state.unavailability && state.unavailability[name]) || [];
       const tally = (statsByName[name] && statsByName[name].yearTotal) || 0;
-      const activeReminder = getActiveConductorReminder(name, state);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const endOfStatusWindow = new Date(today.getFullYear(), today.getMonth() + 12, 1);
+      const upcomingAssignments = getAllScheduleSlots(state).filter(
+        slot => slot.conductor === name &&
+          slot.slotDate >= today &&
+          slot.slotDate < endOfStatusWindow
+      );
 
       let badges = "";
       if (contact.phone) badges += `<span title="Mobile: ${escapeHtml(contact.phone)}">📱</span>`;
       if (contact.email) badges += `<span title="Email: ${escapeHtml(contact.email)}">✉️</span>`;
       if (unavail.length > 0) badges += `<span title="Unavailable dates: ${escapeHtml(unavail.join(', '))}">🚫</span>`;
-
-      const statusClass = activeReminder && activeReminder.status !== "sent" ? ` status-${activeReminder.status}` : "";
-      const reminderNoteHtml = activeReminder
-        ? `<div class="reminder-sent-pill${statusClass}">
-             <button type="button" class="pill-cycle-text" title="Cycle reminder status" aria-label="Cycle reminder status for ${escapeHtml(name)} on ${escapeHtml(activeReminder.dateKey)}" onclick="cycleReminderStatus('${escapeHtml(activeReminder.dateKey)}', event)">${escapeHtml(formatReminderStatusText(activeReminder, false))}</button>
-             <button type="button" title="Clear tag" aria-label="Clear reminder status for ${escapeHtml(name)}" onclick="clearReminderTag('${escapeHtml(activeReminder.dateKey)}', event)">&times;</button>
-           </div>`
-        : "";
 
       tag.innerHTML = `
         <div class="tag-top-row">
@@ -728,13 +727,75 @@
             <span class="tag-tally" title="${tally} assigned dates in ${selectedYear}">${tally}&times;</span>
           </div>
         </div>
-        ${reminderNoteHtml}
+        <div class="roster-assignment-statuses"></div>
         <div class="tag-actions">
           <button type="button" class="tag-icon-btn share-btn" data-name="${encodeURIComponent(name)}" title="Send Text or Email schedule" aria-label="Send schedule to ${escapeHtml(name)}">${ROSTER_ICONS.message}</button>
           <button type="button" class="tag-icon-btn ics-btn" data-name="${encodeURIComponent(name)}" title="Download personal .ics calendar file" aria-label="Download .ics calendar for ${escapeHtml(name)}">${ROSTER_ICONS.calendarDownload}</button>
           <button type="button" class="tag-icon-btn" onclick="openContactModal(${index})" title="Edit contact, rotation order, unavailable dates, or remove" aria-label="Edit ${escapeHtml(name)}">${ROSTER_ICONS.edit}</button>
         </div>
       `;
+
+      const statusContainer = tag.querySelector(".roster-assignment-statuses");
+      if (upcomingAssignments.length > 0) {
+        const statusHeading = document.createElement("div");
+        statusHeading.className = "roster-assignment-heading";
+        statusHeading.textContent = "Upcoming assignments (next 12 months)";
+        statusContainer.appendChild(statusHeading);
+
+        upcomingAssignments.forEach(slot => {
+          const row = document.createElement("div");
+          row.className = "roster-assignment-row";
+          row.dataset.dateKey = slot.dateKey;
+
+          const date = document.createElement("span");
+          date.className = "roster-assignment-date";
+          date.textContent = slot.formattedDate;
+          row.appendChild(date);
+
+          const reminder = getReminderForSlot(slot.dateKey, name, state);
+          if (reminder) {
+            const statusClass = reminder.status !== "sent" ? ` status-${reminder.status}` : "";
+            const pill = document.createElement("div");
+            pill.className = `reminder-sent-pill${statusClass}`;
+
+            const cycleButton = document.createElement("button");
+            cycleButton.type = "button";
+            cycleButton.className = "pill-cycle-text";
+            cycleButton.title = "Cycle assignment status";
+            cycleButton.setAttribute("aria-label", `Cycle status for ${name} on ${slot.formattedDate}`);
+            cycleButton.textContent = formatReminderStatusText(reminder, false);
+            cycleButton.addEventListener("click", event => cycleReminderStatus(slot.dateKey, event));
+            pill.appendChild(cycleButton);
+
+            const clearButton = document.createElement("button");
+            clearButton.type = "button";
+            clearButton.title = "Clear tag";
+            clearButton.setAttribute("aria-label", `Clear status for ${name} on ${slot.formattedDate}`);
+            clearButton.textContent = "×";
+            clearButton.addEventListener("click", event => clearReminderTag(slot.dateKey, event));
+            pill.appendChild(clearButton);
+            row.appendChild(pill);
+          } else {
+            const pending = document.createElement("span");
+            pending.className = "roster-assignment-pending";
+            pending.textContent = "Not sent";
+            row.appendChild(pending);
+
+            const markSentButton = document.createElement("button");
+            markSentButton.type = "button";
+            markSentButton.className = "roster-mark-sent";
+            markSentButton.title = `Record that the schedule for ${slot.formattedDate} was sent`;
+            markSentButton.setAttribute("aria-label", `Mark assignment sent for ${name} on ${slot.formattedDate}`);
+            markSentButton.textContent = "Mark sent";
+            markSentButton.addEventListener("click", () => recordReminderSent(slot.dateKey, name));
+            row.appendChild(markSentButton);
+          }
+
+          statusContainer.appendChild(row);
+        });
+      } else {
+        statusContainer.remove();
+      }
 
       tag.querySelector('.ics-btn').addEventListener('click', (e) => {
         downloadConductorICS(decodeURIComponent(e.currentTarget.dataset.name));

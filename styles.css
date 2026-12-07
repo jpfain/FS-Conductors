@@ -519,6 +519,55 @@
       flex-shrink: 0;
     }
 
+    .roster-assignment-statuses {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding-top: 7px;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .roster-assignment-heading {
+      color: #475569;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .roster-assignment-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      font-size: 0.73rem;
+    }
+
+    .roster-assignment-date {
+      flex: 1;
+      min-width: 0;
+      color: #334155;
+    }
+
+    .roster-assignment-pending {
+      color: #64748b;
+      white-space: nowrap;
+    }
+
+    .roster-mark-sent {
+      min-height: 28px;
+      padding: 3px 7px;
+      border: 1px solid #86efac;
+      border-radius: 6px;
+      background: #f0fdf4;
+      color: #166534;
+      font-size: 0.7rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .roster-mark-sent:hover {
+      background: #dcfce7;
+    }
+
     /* Interactive Confirmation Status Pill */
     .reminder-sent-pill {
       display: inline-flex;
@@ -1124,6 +1173,8 @@
       .reminder-sent-pill button {
         min-height: 44px !important;
       }
+
+      .roster-mark-sent { min-height: 44px; }
 
       .badge-reminded {
         min-height: 44px !important;
