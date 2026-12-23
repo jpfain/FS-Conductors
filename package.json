@@ -4,7 +4,8 @@
   "scripts": {
     "test:smoke": "playwright test",
     "test:smoke:desktop": "playwright test --project=desktop",
-    "test:smoke:mobile": "playwright test --project=mobile"
+    "test:smoke:mobile": "playwright test --project=mobile",
+    "test:smoke:webkit": "playwright test --project=webkit"
   },
   "devDependencies": {
     "@playwright/test": "^1.52.0"

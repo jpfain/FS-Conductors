@@ -20,6 +20,10 @@ module.exports = defineConfig({
         ...devices["iPhone 13"],
         browserName: "chromium"
       }
+    },
+    {
+      name: "webkit",
+      use: { ...devices["Desktop Safari"] }
     }
   ],
   webServer: {

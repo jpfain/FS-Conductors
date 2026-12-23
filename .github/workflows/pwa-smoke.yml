@@ -16,9 +16,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        project:
-          - desktop
-          - mobile
+        include:
+          - project: desktop
+            browser: chromium
+          - project: mobile
+            browser: chromium
+          - project: webkit
+            browser: webkit
 
     steps:
       - name: Check out repository
@@ -33,8 +37,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps ${{ matrix.browser }}
 
       - name: Run ${{ matrix.project }} smoke tests
         run: npm run test:smoke:${{ matrix.project }}
